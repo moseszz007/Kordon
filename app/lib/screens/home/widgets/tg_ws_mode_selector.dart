@@ -28,8 +28,14 @@ class _TgWsModeSelectorState extends State<TgWsModeSelector> {
   }
 
   Future<void> _load() async {
-    final ws = await SettingsStorage.getNativeBool(NativePrefsKeys.tgWsProxy);
-    final only = await SettingsStorage.getNativeBool(NativePrefsKeys.tgWsOnly);
+    var ws = false;
+    var only = false;
+    try {
+      ws = await SettingsStorage.getNativeBool(NativePrefsKeys.tgWsProxy);
+      only = await SettingsStorage.getNativeBool(NativePrefsKeys.tgWsOnly);
+    } catch (_) {
+      // Tests and early startup may not have the native channel yet.
+    }
     if (!mounted) return;
     setState(() {
       _mode = !ws ? 0 : (only ? 2 : 1);
@@ -42,9 +48,11 @@ class _TgWsModeSelectorState extends State<TgWsModeSelector> {
     setState(() => _mode = mode);
     final ws = mode != 0;
     final only = mode == 2;
-    await SettingsStorage.setNativeBool(NativePrefsKeys.tgWsProxy, ws);
-    await SettingsStorage.setNativeBool(NativePrefsKeys.tgWsOnly, only);
-    widget.controller.markConfigChangedNeedRestart();
+    try {
+      await SettingsStorage.setNativeBool(NativePrefsKeys.tgWsProxy, ws);
+      await SettingsStorage.setNativeBool(NativePrefsKeys.tgWsOnly, only);
+      widget.controller.markConfigChangedNeedRestart();
+    } catch (_) {}
   }
 
   @override

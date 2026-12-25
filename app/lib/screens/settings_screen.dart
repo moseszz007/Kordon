@@ -164,7 +164,10 @@ class _SettingsScreenState extends State<SettingsScreen>
     final bgMode = BackgroundMode.fromNative(
         await SettingsStorage.getNativeBackgroundMode());
     final memoryLimit = await SettingsStorage.getNativeMemoryLimit(); // §271
-    final tgWsProxy = await SettingsStorage.getNativeBool(NativePrefsKeys.tgWsProxy);
+    var tgWsProxy = false;
+    try {
+      tgWsProxy = await SettingsStorage.getNativeBool(NativePrefsKeys.tgWsProxy);
+    } catch (_) {}
     setState(() {
       _template = template;
       _backgroundMode = bgMode;
