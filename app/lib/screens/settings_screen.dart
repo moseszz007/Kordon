@@ -207,11 +207,12 @@ class _SettingsScreenState extends State<SettingsScreen>
     await SettingsStorage.setNativeBool(NativePrefsKeys.tgWsProxy, value);
     widget.homeController.markConfigChangedNeedRestart();
     if (!mounted) return;
+    final msg = value
+        ? getLocalText.s("Telegram WS Proxy enabled. Restart VPN to apply.")
+        : getLocalText.s("Telegram WS Proxy disabled. Restart VPN to apply.");
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(getLocalText.s(value
-            ? "Telegram WS Proxy enabled. Restart VPN to apply."
-            : "Telegram WS Proxy disabled. Restart VPN to apply.")),
+        content: Text(msg),
         duration: const Duration(seconds: 3),
       ),
     );
