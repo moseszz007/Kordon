@@ -161,6 +161,10 @@ object BgMethods {
             "getAllowBypass" -> BootReceiver.isAllowBypass(ctx)
             "setAutoRedirect" -> { BootReceiver.setAutoRedirect(ctx, a.bool("enabled", false)); true }
             "getAutoRedirect" -> BootReceiver.isAutoRedirect(ctx)
+            "setTgWsProxy" -> { BootReceiver.setTgWsProxy(ctx, a.bool("enabled", false)); true }
+            "getTgWsProxy" -> BootReceiver.isTgWsProxy(ctx)
+            "setTgWsOnly" -> { BootReceiver.setTgWsOnly(ctx, a.bool("enabled", false)); true }
+            "getTgWsOnly" -> BootReceiver.isTgWsOnly(ctx)
             "setHasTun" -> { BootReceiver.setHasTun(ctx, a.bool("enabled", true)); true }
             "getHasTun" -> BootReceiver.hasTun(ctx)
             "getBackgroundMode" -> BootReceiver.getBackgroundMode(ctx)

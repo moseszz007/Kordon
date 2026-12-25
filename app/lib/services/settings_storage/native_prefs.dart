@@ -25,6 +25,8 @@ class NativePrefsKeys {
   static const coreLogsVerbose = 'core_logs_verbose'; // §345 — live TRACE/DEBUG
   static const allowBypass = 'allow_bypass';
   static const autoRedirect = 'auto_redirect';
+  static const tgWsProxy = 'tg_ws_proxy';
+  static const tgWsOnly = 'tg_ws_only';
   static const memoryLimit = 'memory_limit'; // §271 — String (auto/off/МБ строкой)
 
   /// §707 итер. 9 — кнопки уведомления VPN (Stop / Restart / Send).
@@ -43,6 +45,8 @@ class NativePrefsKeys {
     coreLogsVerbose,
     allowBypass,
     autoRedirect,
+    tgWsProxy,
+    tgWsOnly,
     notificationStop,
     notificationRestart,
     notificationSend,
@@ -55,6 +59,8 @@ class NativePrefsKeys {
     coreLogsVerbose,
     allowBypass,
     autoRedirect,
+    tgWsProxy,
+    tgWsOnly,
     memoryLimit,
     notificationStop,
     notificationRestart,
@@ -86,6 +92,8 @@ const Map<String, Object> _nativePrefsDefaults = {
   NativePrefsKeys.coreLogsVerbose: false, // §345
   NativePrefsKeys.allowBypass: false,
   NativePrefsKeys.autoRedirect: false,
+  NativePrefsKeys.tgWsProxy: false,
+  NativePrefsKeys.tgWsOnly: false,
   NativePrefsKeys.memoryLimit: MemoryLimitSetting.auto, // §271
   NativePrefsKeys.notificationStop: true, // §707 итер. 9
   NativePrefsKeys.notificationRestart: true,
@@ -329,6 +337,12 @@ Future<void> _mirrorBoolToNative(String key, bool value) async {
     case NativePrefsKeys.autoRedirect:
       await vpn.setAutoRedirect(value);
       break;
+    case NativePrefsKeys.tgWsProxy:
+      await vpn.setTgWsProxy(value);
+      break;
+    case NativePrefsKeys.tgWsOnly:
+      await vpn.setTgWsOnly(value);
+      break;
     case NativePrefsKeys.notificationStop: // §707 итер. 9
       await vpn.setNotificationStop(value);
       break;
@@ -352,6 +366,8 @@ Future<void> _bootstrapFromNative() async {
     NativePrefsKeys.coreLogsVerbose: await vpn.getCoreLogsVerbose(), // §345
     NativePrefsKeys.allowBypass: await vpn.getAllowBypass(),
     NativePrefsKeys.autoRedirect: await vpn.getAutoRedirect(),
+    NativePrefsKeys.tgWsProxy: await vpn.getTgWsProxy(),
+    NativePrefsKeys.tgWsOnly: await vpn.getTgWsOnly(),
     NativePrefsKeys.memoryLimit: await vpn.getMemoryLimit(), // §271
     // §707 итер. 9 — кнопки уведомления; тему переносит main.dart.
     NativePrefsKeys.notificationStop: await vpn.getNotificationStop(),
@@ -404,6 +420,10 @@ Future<bool> _nativeGetBool(BoxVpnClient vpn, String key) async {
       return vpn.getAllowBypass();
     case NativePrefsKeys.autoRedirect:
       return vpn.getAutoRedirect();
+    case NativePrefsKeys.tgWsProxy:
+      return vpn.getTgWsProxy();
+    case NativePrefsKeys.tgWsOnly:
+      return vpn.getTgWsOnly();
     case NativePrefsKeys.notificationStop: // §707 итер. 9
       return vpn.getNotificationStop();
     case NativePrefsKeys.notificationRestart:

@@ -568,6 +568,47 @@ class BoxVpnClient {
     return ok ?? false;
   }
 
+  /// Embedded tg-ws-proxy-rs for Telegram. Persisted in native prefs; the core
+  /// injects a local SOCKS outbound + Telegram DC route rule while enabled.
+  Future<bool> setTgWsProxy(bool enabled) async {
+    final ok = await _invoke<bool>(
+      _Methods.setTgWsProxy,
+      args: {'enabled': enabled},
+      timeout: _Timeouts.settings,
+      onTimeoutValue: false,
+    );
+    return ok ?? false;
+  }
+
+  Future<bool> getTgWsProxy() async {
+    final ok = await _invoke<bool>(
+      _Methods.getTgWsProxy,
+      timeout: _Timeouts.settings,
+      onTimeoutValue: false,
+    );
+    return ok ?? false;
+  }
+
+  /// Telegram WS only: route.final becomes direct, Telegram still goes via WS.
+  Future<bool> setTgWsOnly(bool enabled) async {
+    final ok = await _invoke<bool>(
+      _Methods.setTgWsOnly,
+      args: {'enabled': enabled},
+      timeout: _Timeouts.settings,
+      onTimeoutValue: false,
+    );
+    return ok ?? false;
+  }
+
+  Future<bool> getTgWsOnly() async {
+    final ok = await _invoke<bool>(
+      _Methods.getTgWsOnly,
+      timeout: _Timeouts.settings,
+      onTimeoutValue: false,
+    );
+    return ok ?? false;
+  }
+
   /// §192 — зеркало has_tun (производное от §119 vpn_mode) в native. Гейтит
   /// `VpnService.prepare()`: proxy-режим (false) → prepare не зовётся → чужой
   /// активный VPN не отзывается. Зовётся при смене режима + на старте (sync).

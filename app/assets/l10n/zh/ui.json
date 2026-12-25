@@ -9291,5 +9291,29 @@
   },
   "Your own model will ask before every change. You can change this in the chat settings.": {
     "value": "您自己的模型会在每次更改前询问。可在聊天设置中修改。"
+  },
+  "Telegram WS Proxy": {
+    "value": "Telegram WS Proxy"
+  },
+  "Routes Telegram traffic through the embedded tg-ws-proxy (WebSocket) instead of the VPN tunnel. Other apps keep using the selected VPN connection. Restart VPN to apply.": {
+    "value": "????? tg-ws-proxy?WebSocket??? Telegram ?????? VPN ????????????? VPN ???????? VPN?"
+  },
+  "Telegram WS Proxy enabled. Restart VPN to apply.": {
+    "value": "Telegram WS Proxy ??????? VPN ????"
+  },
+  "Telegram WS Proxy disabled. Restart VPN to apply.": {
+    "value": "Telegram WS Proxy ??????? VPN ????"
+  },
+  "Connection mode": {
+    "value": "????"
+  },
+  "VPN": {
+    "value": "VPN"
+  },
+  "VPN + Telegram WS": {
+    "value": "VPN + Telegram WS"
+  },
+  "Telegram WS": {
+    "value": "Telegram WS"
   }
 }

@@ -78,6 +78,10 @@ class _Methods {
   // §189 — auto_redirect (§124 root-only tproxy); зеркало native_prefs.
   static const setAutoRedirect = 'setAutoRedirect';
   static const getAutoRedirect = 'getAutoRedirect';
+  static const setTgWsProxy = 'setTgWsProxy';
+  static const getTgWsProxy = 'getTgWsProxy';
+  static const setTgWsOnly = 'setTgWsOnly';
+  static const getTgWsOnly = 'getTgWsOnly';
   // §192 — has_tun (производное от vpn_mode); гейтит VpnService.prepare().
   // Только set: native читает has_tun напрямую (BootReceiver.hasTun), не через
   // method-channel — getHasTun-handler не нужен.

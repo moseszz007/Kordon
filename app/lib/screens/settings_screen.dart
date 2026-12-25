@@ -90,6 +90,7 @@ class _SettingsScreenState extends State<SettingsScreen>
   bool _vpnLoaded = false;
   // §271 — memory limit ядра (native_prefs, wire-значения MemoryLimitSetting).
   String _memoryLimit = MemoryLimitSetting.auto;
+  bool _tgWsProxy = false;
 
   @override
   void initState() {
@@ -163,10 +164,12 @@ class _SettingsScreenState extends State<SettingsScreen>
     final bgMode = BackgroundMode.fromNative(
         await SettingsStorage.getNativeBackgroundMode());
     final memoryLimit = await SettingsStorage.getNativeMemoryLimit(); // §271
+    final tgWsProxy = await SettingsStorage.getNativeBool(NativePrefsKeys.tgWsProxy);
     setState(() {
       _template = template;
       _backgroundMode = bgMode;
       _memoryLimit = memoryLimit;
+      _tgWsProxy = tgWsProxy;
       _vpnLoaded = true;
       _loading = false;
     });
@@ -193,6 +196,22 @@ class _SettingsScreenState extends State<SettingsScreen>
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(getLocalText.s("Applied.")),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  Future<void> _applyTgWsProxy(bool value) async {
+    if (value == _tgWsProxy) return;
+    setState(() => _tgWsProxy = value);
+    await SettingsStorage.setNativeBool(NativePrefsKeys.tgWsProxy, value);
+    widget.homeController.markConfigChangedNeedRestart();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(getLocalText.s(value
+            ? "Telegram WS Proxy enabled. Restart VPN to apply."
+            : "Telegram WS Proxy disabled. Restart VPN to apply.")),
         duration: const Duration(seconds: 3),
       ),
     );
@@ -340,6 +359,15 @@ class _SettingsScreenState extends State<SettingsScreen>
                   unawaited(_applyMemoryLimit(v));
                 },
               ),
+            ),
+            SwitchListTile(
+              value: _tgWsProxy,
+              onChanged: _vpnLoaded
+                  ? (bool v) => unawaited(_applyTgWsProxy(v))
+                  : null,
+              title: Text(getLocalText.s("Telegram WS Proxy")),
+              subtitle: Text(getLocalText.s(
+                  "Routes Telegram traffic through the embedded tg-ws-proxy (WebSocket) instead of the VPN tunnel. Other apps keep using the selected VPN connection. Restart VPN to apply.")),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),

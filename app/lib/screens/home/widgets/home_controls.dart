@@ -18,6 +18,7 @@ import '../home_dialogs.dart';
 import '../home_menus.dart';
 import '../node_list_presenter.dart';
 import 'app_banner.dart';
+import 'tg_ws_mode_selector.dart';
 import '../../../services/l10n/locale_controller.dart';
 import '../../../services/networks_direction.dart';
 
@@ -337,6 +338,7 @@ class HomeControls extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            TgWsModeSelector(controller: controller),
             statusRow,
             banners,
             const SizedBox(height: 16),

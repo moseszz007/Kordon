@@ -36,6 +36,11 @@ class BootReceiver : BroadcastReceiver() {
         /// полноценный UI + `auto_route` — отдельная таска.
         private const val KEY_AUTO_REDIRECT = "auto_redirect"
 
+        /// Telegram WS Proxy (embedded tg-ws-proxy-rs): local SOCKS5 + route rules.
+        /// Default false; toggled from Dart (native_prefs `tg_ws_proxy`).
+        private const val KEY_TG_WS_PROXY = "tg_ws_proxy"
+        private const val KEY_TG_WS_ONLY = "tg_ws_only"
+
         /// §192 — есть ли TUN-inbound в текущем конфиге (производное от §119
         /// vpn_mode: vpn/vpn_proxy → true, proxy → false). Зеркало из Dart
         /// (§189 native_prefs). Гейтит `VpnService.prepare()`: в proxy-режиме
@@ -348,6 +353,26 @@ class BootReceiver : BroadcastReceiver() {
         fun isAutoRedirect(context: Context): Boolean {
             return prefs(context)
                 .getBoolean(KEY_AUTO_REDIRECT, false)
+        }
+
+        fun setTgWsProxy(context: Context, enabled: Boolean) {
+            prefs(context)
+                .edit().putBoolean(KEY_TG_WS_PROXY, enabled).apply()
+        }
+
+        fun isTgWsProxy(context: Context): Boolean {
+            return prefs(context)
+                .getBoolean(KEY_TG_WS_PROXY, false)
+        }
+
+        fun setTgWsOnly(context: Context, enabled: Boolean) {
+            prefs(context)
+                .edit().putBoolean(KEY_TG_WS_ONLY, enabled).apply()
+        }
+
+        fun isTgWsOnly(context: Context): Boolean {
+            return prefs(context)
+                .getBoolean(KEY_TG_WS_ONLY, false)
         }
 
         /// §192 — зеркало has_tun из Dart (§189). Default true (см. KEY_HAS_TUN).

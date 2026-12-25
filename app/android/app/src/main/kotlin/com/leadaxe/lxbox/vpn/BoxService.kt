@@ -817,7 +817,7 @@ class BoxService(
             },
             retry = {
                 startLimit = armStartLimit(generation)
-                retry(ConfigManager.load())
+                retry(ConfigManager.loadForCore())
             },
         )
         if (end is RepairedStart.Cancelled) withContext(Dispatchers.Main) { doStop() }
@@ -833,7 +833,7 @@ class BoxService(
             return
         }
 
-        var config = ConfigManager.load()
+        var config = ConfigManager.loadForCore()
         if (config.isBlank() || config == "{}") {
             stopAndAlert(L10n.str(service, R.string.stop_alert_empty_config))
             return
@@ -1101,6 +1101,7 @@ class BoxService(
             return
         }
         setStatus(VpnStatus.Stopping)
+        runCatching { TgWsProxy.stop() }
 
         if (receiverRegistered) {
             Log.d(TAG, "[vpn] unregisterReceiver from doStop")
@@ -1252,6 +1253,7 @@ class BoxService(
         // §668 — шаги через StopTrace: прежний `withTimeout(2_000)` вокруг
         // блокирующего JNI-вызова не ограничивал ничего (таймаут кооперативный,
         // возвращается только вместе с вызовом). Теперь 2 с действуют.
+        runCatching { TgWsProxy.stop() }
         val trace = newStopTrace("doForceStop")
         // Поколение туннеля, который останавливаем: Stopped уже объявлен, и
         // пока идёт доводка, может начаться новый старт.

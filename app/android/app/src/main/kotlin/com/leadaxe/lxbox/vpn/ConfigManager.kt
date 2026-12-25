@@ -42,6 +42,16 @@ object ConfigManager {
         return content
     }
 
+    /** Config for libbox only: adds the embedded Telegram WS outbound/rules when enabled. */
+    fun loadForCore(): String {
+        val base = load()
+        return try {
+            TgWsProxy.injectConfig(BoxApplication.application, base)
+        } catch (_: Throwable) {
+            base
+        }
+    }
+
     /// Файл переписан стороной окна — следующий [load] читает с диска.
     fun invalidate() {
         synchronized(this) {
