@@ -82,6 +82,10 @@ class _Methods {
   static const getTgWsProxy = 'getTgWsProxy';
   static const setTgWsOnly = 'setTgWsOnly';
   static const getTgWsOnly = 'getTgWsOnly';
+  static const warpscoutStatus = 'warpscoutStatus';
+  static const warpscoutStart = 'warpscoutStart';
+  static const warpscoutStop = 'warpscoutStop';
+  static const warpscoutConfig = 'warpscoutConfig';
   // §192 — has_tun (производное от vpn_mode); гейтит VpnService.prepare().
   // Только set: native читает has_tun напрямую (BootReceiver.hasTun), не через
   // method-channel — getHasTun-handler не нужен.

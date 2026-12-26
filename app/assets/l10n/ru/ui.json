@@ -5308,7 +5308,7 @@
     "value": "Закреплять сессии по"
   },
   "Stop": {
-    "value": "Stop"
+    "value": "Остановить"
   },
   "Stop VPN": {
     "value": "Остановить VPN"
@@ -9672,5 +9672,38 @@
   },
   "Telegram WS": {
     "value": "Telegram WS"
+  },
+  "WarpScout": {
+    "value": "WarpScout"
+  },
+  "Find working WARP endpoints": {
+    "value": "Поиск рабочих WARP-эндпоинтов"
+  },
+  "Registering WARP account...": {
+    "value": "Регистрация аккаунта WARP..."
+  },
+  "Scanning WARP endpoints...": {
+    "value": "Сканирование WARP-эндпоинтов..."
+  },
+  "Scan complete": {
+    "value": "Сканирование завершено"
+  },
+  "Scan error": {
+    "value": "Ошибка сканирования"
+  },
+  "Ready to scan": {
+    "value": "Готово к сканированию"
+  },
+  "Scan WARP endpoints": {
+    "value": "Сканировать WARP-эндпоинты"
+  },
+  "No results yet. Run a scan.": {
+    "value": "Результатов пока нет. Запустите сканирование."
+  },
+  "Add to servers": {
+    "value": "Добавить в серверы"
+  },
+  "WarpScout config failed": {
+    "value": "Не удалось получить конфиг WarpScout"
   }
 }

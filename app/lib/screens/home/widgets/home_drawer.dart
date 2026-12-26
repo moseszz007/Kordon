@@ -13,6 +13,7 @@ import '../../settings_screen.dart';
 import '../../diagnostics/diagnostics_screen.dart';
 import '../../stats_screen.dart';
 import '../../subscriptions_screen.dart';
+import '../../warp_scout_screen.dart';
 import '../../../services/ai_chat/chat_controller.dart';
 import '../../../services/l10n/locale_controller.dart';
 import '../../../services/nudges/nudge_nav.dart';
@@ -56,6 +57,19 @@ class HomeDrawer extends StatelessWidget {
               onTap: () => _go(
                 context,
                 SubscriptionsScreen(
+                  subController: subController,
+                  homeController: controller,
+                  autoUpdater: autoUpdater,
+                ),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.radar_outlined),
+              title: Text(getLocalText.s("WarpScout")),
+              subtitle: Text(getLocalText.s("Find working WARP endpoints")),
+              onTap: () => _go(
+                context,
+                WarpScoutScreen(
                   subController: subController,
                   homeController: controller,
                   autoUpdater: autoUpdater,

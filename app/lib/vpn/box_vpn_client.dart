@@ -609,6 +609,31 @@ class BoxVpnClient {
     return ok ?? false;
   }
 
+  Future<String?> warpscoutStatus() => _invoke<String>(
+        _Methods.warpscoutStatus,
+        timeout: _Timeouts.settings,
+        onTimeoutValue: null,
+      );
+
+  Future<String?> warpscoutStart() => _invoke<String>(
+        _Methods.warpscoutStart,
+        timeout: _Timeouts.settings,
+        onTimeoutValue: null,
+      );
+
+  Future<String?> warpscoutStop() => _invoke<String>(
+        _Methods.warpscoutStop,
+        timeout: _Timeouts.settings,
+        onTimeoutValue: null,
+      );
+
+  Future<String?> warpscoutConfig(String ip, String port) => _invoke<String>(
+        _Methods.warpscoutConfig,
+        args: {'ip': ip, 'port': port},
+        timeout: const Duration(seconds: 100),
+        onTimeoutValue: null,
+      );
+
   /// §192 — зеркало has_tun (производное от §119 vpn_mode) в native. Гейтит
   /// `VpnService.prepare()`: proxy-режим (false) → prepare не зовётся → чужой
   /// активный VPN не отзывается. Зовётся при смене режима + на старте (sync).

@@ -165,6 +165,10 @@ object BgMethods {
             "getTgWsProxy" -> BootReceiver.isTgWsProxy(ctx)
             "setTgWsOnly" -> { BootReceiver.setTgWsOnly(ctx, a.bool("enabled", false)); true }
             "getTgWsOnly" -> BootReceiver.isTgWsOnly(ctx)
+            "warpscoutStatus" -> WarpScout.status()
+            "warpscoutStart" -> WarpScout.start(ctx)
+            "warpscoutStop" -> WarpScout.stop()
+            "warpscoutConfig" -> WarpScout.config(ctx, a.str("ip", ""), a.str("port", ""))
             "setHasTun" -> { BootReceiver.setHasTun(ctx, a.bool("enabled", true)); true }
             "getHasTun" -> BootReceiver.hasTun(ctx)
             "getBackgroundMode" -> BootReceiver.getBackgroundMode(ctx)

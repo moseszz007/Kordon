@@ -9315,5 +9315,38 @@
   },
   "Telegram WS": {
     "value": "Telegram WS"
+  },
+  "WarpScout": {
+    "value": "WarpScout"
+  },
+  "Find working WARP endpoints": {
+    "value": "查找可用的 WARP 端点"
+  },
+  "Registering WARP account...": {
+    "value": "正在注册 WARP 账户..."
+  },
+  "Scanning WARP endpoints...": {
+    "value": "正在扫描 WARP 端点..."
+  },
+  "Scan complete": {
+    "value": "扫描完成"
+  },
+  "Scan error": {
+    "value": "扫描错误"
+  },
+  "Ready to scan": {
+    "value": "可以开始扫描"
+  },
+  "Scan WARP endpoints": {
+    "value": "扫描 WARP 端点"
+  },
+  "No results yet. Run a scan.": {
+    "value": "暂无结果。请开始扫描。"
+  },
+  "Add to servers": {
+    "value": "添加到服务器"
+  },
+  "WarpScout config failed": {
+    "value": "WarpScout 配置生成失败"
   }
 }
