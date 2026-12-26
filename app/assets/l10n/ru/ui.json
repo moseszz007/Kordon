@@ -9705,5 +9705,26 @@
   },
   "WarpScout config failed": {
     "value": "Не удалось получить конфиг WarpScout"
+  },
+  "WARP scan": {
+    "value": "Скан WARP"
+  },
+  "MASQUE H2 SNI check": {
+    "value": "Проверка SNI MASQUE H2"
+  },
+  "Checking MASQUE H2 SNI...": {
+    "value": "Проверка SNI MASQUE H2..."
+  },
+  "Select at least one SNI": {
+    "value": "Выберите хотя бы один SNI"
+  },
+  "Russian SNI domains": {
+    "value": "Русские SNI-домены"
+  },
+  "Check SNI": {
+    "value": "Проверить SNI"
+  },
+  "SNI results": {
+    "value": "Результаты SNI"
   }
 }

@@ -621,6 +621,13 @@ class BoxVpnClient {
         onTimeoutValue: null,
       );
 
+  Future<String?> warpscoutStartSni(String snis) => _invoke<String>(
+        _Methods.warpscoutStartSni,
+        args: {'snis': snis},
+        timeout: _Timeouts.settings,
+        onTimeoutValue: null,
+      );
+
   Future<String?> warpscoutStop() => _invoke<String>(
         _Methods.warpscoutStop,
         timeout: _Timeouts.settings,

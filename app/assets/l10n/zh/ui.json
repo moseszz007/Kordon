@@ -9348,5 +9348,26 @@
   },
   "WarpScout config failed": {
     "value": "WarpScout 配置生成失败"
+  },
+  "WARP scan": {
+    "value": "WARP 扫描"
+  },
+  "MASQUE H2 SNI check": {
+    "value": "MASQUE H2 SNI 检查"
+  },
+  "Checking MASQUE H2 SNI...": {
+    "value": "正在检查 MASQUE H2 SNI..."
+  },
+  "Select at least one SNI": {
+    "value": "请至少选择一个 SNI"
+  },
+  "Russian SNI domains": {
+    "value": "俄语 SNI 域名"
+  },
+  "Check SNI": {
+    "value": "检查 SNI"
+  },
+  "SNI results": {
+    "value": "SNI 结果"
   }
 }

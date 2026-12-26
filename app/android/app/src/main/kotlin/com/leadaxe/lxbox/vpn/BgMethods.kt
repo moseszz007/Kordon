@@ -167,6 +167,7 @@ object BgMethods {
             "getTgWsOnly" -> BootReceiver.isTgWsOnly(ctx)
             "warpscoutStatus" -> WarpScout.status()
             "warpscoutStart" -> WarpScout.start(ctx)
+            "warpscoutStartSni" -> WarpScout.startSni(ctx, a.str("snis", ""))
             "warpscoutStop" -> WarpScout.stop()
             "warpscoutConfig" -> WarpScout.config(ctx, a.str("ip", ""), a.str("port", ""))
             "setHasTun" -> { BootReceiver.setHasTun(ctx, a.bool("enabled", true)); true }

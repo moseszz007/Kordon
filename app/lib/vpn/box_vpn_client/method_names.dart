@@ -84,6 +84,7 @@ class _Methods {
   static const getTgWsOnly = 'getTgWsOnly';
   static const warpscoutStatus = 'warpscoutStatus';
   static const warpscoutStart = 'warpscoutStart';
+  static const warpscoutStartSni = 'warpscoutStartSni';
   static const warpscoutStop = 'warpscoutStop';
   static const warpscoutConfig = 'warpscoutConfig';
   // §192 — has_tun (производное от vpn_mode); гейтит VpnService.prepare().

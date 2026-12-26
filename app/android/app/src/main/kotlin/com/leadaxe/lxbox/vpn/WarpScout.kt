@@ -18,12 +18,15 @@ object WarpScout {
     private const val TAG = "WarpScout"
 
     @Volatile private var state = "idle"
+    @Volatile private var mode = "scan"
     @Volatile private var phase = ""
+    @Volatile private var currentSni = ""
     @Volatile private var done = 0
     @Volatile private var total = 0
     @Volatile private var error = ""
     @Volatile private var best = ""
     private var endpoints = JSONArray()
+    private var sniResults = JSONArray()
     private var process: Process? = null
     private var worker: Thread? = null
 
@@ -33,7 +36,23 @@ object WarpScout {
     private fun account(ctx: Context) = File(ctx.filesDir, "warpscout-account.json")
 
     @Synchronized
-    fun start(ctx: Context): String {
+    fun start(ctx: Context): String = startWorker(ctx, "scan", emptyList())
+
+    @Synchronized
+    fun startSni(ctx: Context, snisCsv: String): String {
+        val list = snisCsv.split(',', '\n')
+            .map { it.trim() }
+            .filter { it.isNotEmpty() && it.length <= 253 }
+            .distinct()
+        if (list.isEmpty()) {
+            state = "error"
+            error = "SNI list is empty"
+            return status()
+        }
+        return startWorker(ctx, "sni", list)
+    }
+
+    private fun startWorker(ctx: Context, runMode: String, snis: List<String>): String {
         if (worker?.isAlive == true) return status()
         val bin = binary(ctx)
         if (!bin.exists()) {
@@ -41,14 +60,21 @@ object WarpScout {
             error = "WarpScout binary is not installed for this ABI"
             return status()
         }
-        state = "starting"
-        phase = ""
-        done = 0
-        total = 0
-        error = ""
-        best = ""
-        endpoints = JSONArray()
-        worker = Thread({ runScan(ctx, bin) }, "warpscout-scan").also { it.start() }
+        synchronized(this) {
+            state = "starting"
+            mode = runMode
+            phase = ""
+            currentSni = ""
+            done = 0
+            total = 0
+            error = ""
+            best = ""
+            endpoints = JSONArray()
+            sniResults = JSONArray()
+        }
+        worker = Thread({
+            if (runMode == "sni") runSniScan(ctx, bin, snis) else runScan(ctx, bin)
+        }, "warpscout-scan").also { it.start() }
         return status()
     }
 
@@ -64,12 +90,15 @@ object WarpScout {
     fun status(): String {
         val o = JSONObject()
             .put("state", state)
+            .put("mode", mode)
             .put("phase", phase)
+            .put("current_sni", currentSni)
             .put("done", done)
             .put("total", total)
             .put("error", error)
             .put("best", best)
             .put("endpoints", endpoints)
+            .put("sni_results", sniResults)
         return o.toString()
     }
 
@@ -78,25 +107,25 @@ object WarpScout {
         error = msg
     }
 
+    /** Run `warpscout register` when the account file does not exist yet. */
+    private fun ensureAccount(ctx: Context, bin: File): String? {
+        val acct = account(ctx)
+        if (acct.exists()) return null
+        synchronized(this) { state = "registering" }
+        val log = File(ctx.filesDir, "warpscout-register.log")
+        val p = ProcessBuilder(bin.absolutePath, "register", "-a", acct.absolutePath)
+            .redirectErrorStream(true)
+            .redirectOutput(log)
+            .start()
+        val ok = p.waitFor(180, TimeUnit.SECONDS) && p.exitValue() == 0 && acct.exists()
+        if (ok) return null
+        val tail = runCatching { log.readText().takeLast(600) }.getOrDefault("")
+        return "WarpScout register failed" + if (tail.isBlank()) "" else ": $tail"
+    }
+
     private fun runScan(ctx: Context, bin: File) {
         try {
-            val acct = account(ctx)
-            if (!acct.exists()) {
-                synchronized(this) { state = "registering" }
-                val log = File(ctx.filesDir, "warpscout-register.log")
-                val pb = ProcessBuilder(bin.absolutePath, "register", "-a", acct.absolutePath)
-                    .redirectErrorStream(true)
-                    .redirectOutput(log)
-                val p = pb.start()
-                val ok = p.waitFor(180, TimeUnit.SECONDS) && p.exitValue() == 0 && acct.exists()
-                if (!ok) {
-                    val tail = runCatching {
-                        log.readText().takeLast(600)
-                    }.getOrDefault("")
-                    fail("WarpScout register failed" + if (tail.isBlank()) "" else ": $tail")
-                    return
-                }
-            }
+            ensureAccount(ctx, bin)?.let { fail(it); return }
             synchronized(this) {
                 state = "scanning"
                 phase = ""
@@ -106,6 +135,7 @@ object WarpScout {
                 endpoints = JSONArray()
                 best = ""
             }
+            val acct = account(ctx)
             val errLog = File(ctx.filesDir, "warpscout-scan.log")
             val p = ProcessBuilder(
                 bin.absolutePath, "scan",
@@ -140,11 +170,118 @@ object WarpScout {
         }
     }
 
-    private fun handleLine(line: String) {
-        val trimmed = line.trim()
-        if (trimmed.isEmpty() || !trimmed.startsWith("{")) return
+    /** Sequentially test MASQUE H2 with every SNI from the list. */
+    private fun runSniScan(ctx: Context, bin: File, snis: List<String>) {
         try {
-            val e = JSONObject(trimmed)
+            ensureAccount(ctx, bin)?.let { fail(it); return }
+            val acct = account(ctx)
+            val collected = mutableListOf<JSONObject>()
+            for ((idx, sni) in snis.withIndex()) {
+                if (state == "idle" || state == "stopped") return
+                synchronized(this) {
+                    state = "scanning"
+                    phase = "SNI ${idx + 1}/${snis.size}"
+                    currentSni = sni
+                    done = 0
+                    total = 0
+                }
+                val errLog = File(ctx.filesDir, "warpscout-sni.log")
+                val p = ProcessBuilder(
+                    bin.absolutePath, "scan",
+                    "-a", acct.absolutePath,
+                    "-p", "masque-h2",
+                    "-masque-sni", sni,
+                    "-stream-json",
+                ).redirectError(errLog).start()
+                process = p
+                var working = 0
+                var tot = 0
+                var bestEp = ""
+                var gotDone = false
+                p.inputStream.bufferedReader().useLines { lines ->
+                    for (line in lines) {
+                        if (state == "idle" || state == "stopped") break
+                        val parsed = parseJsonLine(line) ?: continue
+                        when (parsed.optString("event")) {
+                            "progress" -> synchronized(this) {
+                                done = parsed.optInt("done")
+                                total = parsed.optInt("total")
+                            }
+                            "done" -> {
+                                val r = parsed.optJSONObject("result") ?: continue
+                                gotDone = true
+                                working = r.optInt("working_count")
+                                tot = r.optInt("total")
+                                bestEp = r.optString("best")
+                                val workingArr = r.optJSONArray("working")
+                                val bestIp = bestEp.substringBeforeLast(':', "")
+                                val bestPort = bestEp.substringAfterLast(':', "")
+                                val res = JSONObject()
+                                    .put("sni", sni)
+                                    .put("working", working)
+                                    .put("total", tot)
+                                    .put("best", bestEp)
+                                    .put("best_ip", bestIp)
+                                    .put("best_port", bestPort)
+                                    .put("ok", working > 0)
+                                collected.add(res)
+                                synchronized(this) {
+                                    // working endpoints of this SNI are also useful for the config picker
+                                    if (workingArr != null && workingArr.length() > 0) {
+                                        endpoints = JSONArray()
+                                        for (i in 0 until workingArr.length()) {
+                                            workingArr.optJSONObject(i)?.let { addEndpoint(it) }
+                                        }
+                                    }
+                                    best = bestEp
+                                }
+                            }
+                            "error" -> synchronized(this) { error = parsed.optString("error") }
+                        }
+                    }
+                }
+                val rc = p.waitFor()
+                process = null
+                if (!gotDone) {
+                    val tail = runCatching { errLog.readText().takeLast(400) }.getOrDefault("")
+                    collected.add(
+                        JSONObject()
+                            .put("sni", sni)
+                            .put("working", 0)
+                            .put("total", 0)
+                            .put("best", "")
+                            .put("best_ip", "")
+                            .put("best_port", "")
+                            .put("ok", false)
+                            .put("error", if (rc != 0) "exit $rc" + if (tail.isBlank()) "" else ": $tail" else "no result")
+                    )
+                }
+            }
+            collected.sortWith(compareByDescending<JSONObject> { it.optInt("working") }
+                .thenByDescending { it.optInt("total") })
+            synchronized(this) {
+                val arr = JSONArray()
+                for (r in collected) arr.put(r)
+                sniResults = arr
+                phase = ""
+                currentSni = ""
+                if (state != "idle" && state != "stopped") state = "done"
+            }
+        } catch (t: Throwable) {
+            Log.e(TAG, "sni scan failed", t)
+            synchronized(this) { fail(t.message ?: "WarpScout SNI scan failed") }
+        }
+    }
+
+    private fun parseJsonLine(line: String): JSONObject? {
+        val trimmed = line.trim()
+        if (trimmed.isEmpty() || !trimmed.startsWith("{")) return null
+        return try { JSONObject(trimmed) } catch (_: Throwable) { null }
+    }
+
+    private fun handleLine(line: String) {
+        val e = parseJsonLine(line) ?: return
+        try {
             when (e.optString("event")) {
                 "progress" -> synchronized(this) {
                     phase = e.optString("phase")

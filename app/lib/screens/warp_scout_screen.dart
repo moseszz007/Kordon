@@ -10,6 +10,27 @@ import '../services/subscription/auto_updater.dart';
 import '../vpn/box_vpn_client.dart';
 import 'subscriptions_screen.dart';
 
+/// Curated list of Russian domains for the MASQUE H2 SNI checker. Kept short:
+/// popular domains that are usually present in operator whitelists.
+const List<String> _sniDomains = [
+  'gosuslugi.ru',
+  'www.sberbank.ru',
+  'www.ozon.ru',
+  'www.wildberries.ru',
+  'www.avito.ru',
+  'ya.ru',
+  'vk.com',
+  'mail.ru',
+  'www.rzd.ru',
+  'lkfl2.nalog.ru',
+  'www.mos.ru',
+  'www.mts.ru',
+  'www.beeline.ru',
+  'www.megafon.ru',
+  'www.rt.ru',
+  'dzen.ru',
+];
+
 /// Embedded WarpScout scanner: runs the bundled vernette/warpscout CLI and
 /// lets the user add any working WARP endpoint to LxBox servers directly.
 class WarpScoutScreen extends StatefulWidget {
@@ -30,9 +51,11 @@ class WarpScoutScreen extends StatefulWidget {
 
 class _WarpScoutScreenState extends State<WarpScoutScreen> {
   final _vpn = BoxVpnClient();
+  final Set<String> _selectedSnis = Set<String>.from(_sniDomains);
   Timer? _timer;
   Map<String, dynamic> _status = const {};
   bool _starting = false;
+  bool _sniMode = false;
   String? _adding;
 
   @override
@@ -59,9 +82,16 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
 
   Future<void> _start() async {
     if (_starting) return;
+    if (_sniMode && _selectedSnis.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(getLocalText.s("Select at least one SNI"))));
+      return;
+    }
     setState(() => _starting = true);
     try {
-      final raw = await _vpn.warpscoutStart();
+      final raw = _sniMode
+          ? await _vpn.warpscoutStartSni(_selectedSnis.join(','))
+          : await _vpn.warpscoutStart();
       if (raw != null && raw.isNotEmpty && mounted) {
         setState(() => _status = jsonDecode(raw) as Map<String, dynamic>);
       }
@@ -77,12 +107,19 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
   }
 
   Future<void> _add(Map<String, dynamic> ep) async {
-    final name = '${ep['endpoint'] ?? ''}';
+    final name = (ep['endpoint'] ?? '').toString();
     if (name.isEmpty || _adding != null) return;
+    await _addEndpoint(
+      (ep['ip'] ?? '').toString(),
+      (ep['port'] ?? '').toString(),
+      name,
+    );
+  }
+
+  Future<void> _addEndpoint(String ip, String port, String name) async {
+    if (ip.isEmpty || port.isEmpty || _adding != null) return;
     setState(() => _adding = name);
     try {
-      final ip = '${ep['ip'] ?? ''}';
-      final port = '${ep['port'] ?? ''}';
       final raw = await _vpn.warpscoutConfig(ip, port);
       final res = raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
       if (!mounted) return;
@@ -90,14 +127,13 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
         final fallbackErr = getLocalText.s("WarpScout config failed");
         final err = res == null
             ? fallbackErr
-            : '${res['error'] ?? fallbackErr}';
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err)));
+            : (res['error'] ?? fallbackErr).toString();
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(err)));
         return;
       }
-      final cfg = '${res['config'] ?? ''}';
-      final b64 = base64Url
-          .encode(utf8.encode(cfg.trim()))
-          .replaceAll('=', '');
+      final cfg = (res['config'] ?? '').toString();
+      final b64 = base64Url.encode(utf8.encode(cfg.trim())).replaceAll('=', '');
       final link = 'lxbox://node/$b64';
       await Navigator.of(context).push(MaterialPageRoute<void>(
         builder: (_) => SubscriptionsScreen(
@@ -110,7 +146,7 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('${e}')));
+            .showSnackBar(SnackBar(content: Text(e.toString())));
       }
     } finally {
       if (mounted) setState(() => _adding = null);
@@ -119,7 +155,9 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
 
   String _stateLabel(String s) => switch (s) {
         'registering' => getLocalText.s("Registering WARP account..."),
-        'scanning' => getLocalText.s("Scanning WARP endpoints..."),
+        'scanning' => _sniMode
+            ? getLocalText.s("Checking MASQUE H2 SNI...")
+            : getLocalText.s("Scanning WARP endpoints..."),
         'done' => getLocalText.s("Scan complete"),
         'error' => getLocalText.s("Scan error"),
         _ => getLocalText.s("Ready to scan"),
@@ -127,28 +165,74 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final state = '${_status['state'] ?? 'idle'}';
-    final error = '${_status['error'] ?? ''}';
-    final phase = '${_status['phase'] ?? ''}';
+    final state = (_status['state'] ?? 'idle').toString();
+    final error = (_status['error'] ?? '').toString();
+    final phase = (_status['phase'] ?? '').toString();
+    final currentSni = (_status['current_sni'] ?? '').toString();
     final done = (_status['done'] as num?)?.toInt() ?? 0;
     final total = (_status['total'] as num?)?.toInt() ?? 0;
     final endpoints = (_status['endpoints'] as List?)?.cast<dynamic>() ?? const [];
+    final sniResults = (_status['sni_results'] as List?)?.cast<dynamic>() ?? const [];
     final running = state == 'scanning' || state == 'starting' || state == 'registering';
     return Scaffold(
       appBar: AppBar(title: Text(getLocalText.s("WarpScout"))),
       body: ListView(
         padding: const EdgeInsets.all(12),
         children: [
+          Wrap(
+            spacing: 8,
+            children: [
+              ChoiceChip(
+                label: Text(getLocalText.s("WARP scan")),
+                selected: !_sniMode,
+                onSelected: running ? null : (_) => setState(() => _sniMode = false),
+              ),
+              ChoiceChip(
+                label: Text(getLocalText.s("MASQUE H2 SNI check")),
+                selected: _sniMode,
+                onSelected: running ? null : (_) => setState(() => _sniMode = true),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
           Text(_stateLabel(state), style: Theme.of(context).textTheme.titleMedium),
           if (running) ...[
             const SizedBox(height: 8),
             LinearProgressIndicator(value: total > 0 ? done / total : null),
             const SizedBox(height: 4),
-            Text('$phase  $done / $total'),
+            Text([phase, if (currentSni.isNotEmpty) currentSni, '$done / $total']
+                .where((e) => e.isNotEmpty)
+                .join('  ')),
           ],
           if (error.isNotEmpty) ...[
             const SizedBox(height: 8),
             Text(error, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+          ],
+          if (_sniMode) ...[
+            const SizedBox(height: 10),
+            Text(getLocalText.s("Russian SNI domains"),
+                style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: 4),
+            Wrap(
+              spacing: 6,
+              runSpacing: 4,
+              children: [
+                for (final d in _sniDomains)
+                  FilterChip(
+                    label: Text(d),
+                    selected: _selectedSnis.contains(d),
+                    onSelected: running
+                        ? null
+                        : (v) => setState(() {
+                              if (v) {
+                                _selectedSnis.add(d);
+                              } else {
+                                _selectedSnis.remove(d);
+                              }
+                            }),
+                  ),
+              ],
+            ),
           ],
           const SizedBox(height: 10),
           Row(
@@ -156,7 +240,9 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
               FilledButton.icon(
                 onPressed: _starting || running ? null : _start,
                 icon: const Icon(Icons.search),
-                label: Text(getLocalText.s("Scan WARP endpoints")),
+                label: Text(_sniMode
+                    ? getLocalText.s("Check SNI")
+                    : getLocalText.s("Scan WARP endpoints")),
               ),
               const SizedBox(width: 8),
               OutlinedButton.icon(
@@ -167,34 +253,55 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          if (endpoints.isEmpty)
+          if (_sniMode && sniResults.isNotEmpty) ...[
+            Text(getLocalText.s("SNI results"),
+                style: Theme.of(context).textTheme.titleMedium),
+            for (final raw in sniResults)
+              if (raw is Map)
+                Card(
+                  child: ListTile(
+                    title: Text((raw['sni'] ?? '').toString()),
+                    subtitle: Text(
+                        '${raw['working'] ?? 0} / ${raw['total'] ?? 0}  •  ${raw['best'] ?? ''}'),
+                    trailing: (raw['ok'] == true)
+                        ? const Icon(Icons.check_circle, color: Colors.green)
+                        : const Icon(Icons.cancel, color: Colors.red),
+                  ),
+                ),
+          ],
+          if (!_sniMode && endpoints.isNotEmpty) ...[
+            for (final raw in endpoints)
+              if (raw is Map)
+                Card(
+                  child: ListTile(
+                    title: Text((raw['endpoint'] ?? '').toString()),
+                    subtitle: Text([
+                      if ((raw['node'] ?? '').toString().isNotEmpty)
+                        (raw['node'] ?? '').toString(),
+                      if (raw['ping_ms'] != null) '${raw['ping_ms']} ms',
+                      if (raw['tun_ping_ms'] != null) 'tun ${raw['tun_ping_ms']} ms',
+                      if (raw['loss_pct'] != null) 'loss ${raw['loss_pct']}%',
+                    ].join('  ')),
+                    trailing: _adding == raw['endpoint']?.toString()
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : FilledButton(
+                            onPressed: _adding == null
+                                ? () => _add(raw.cast<String, dynamic>())
+                                : null,
+                            child: Text(getLocalText.s("Add to servers")),
+                          ),
+                  ),
+                ),
+          ],
+          if (!_sniMode && endpoints.isEmpty)
             Padding(
               padding: const EdgeInsets.all(16),
               child: Text(getLocalText.s("No results yet. Run a scan.")),
             ),
-          for (final raw in endpoints)
-            if (raw is Map)
-              Card(
-                child: ListTile(
-                  title: Text('${raw['endpoint'] ?? ''}'),
-                  subtitle: Text([
-                    if ('${raw['node'] ?? ''}'.isNotEmpty) '${raw['node']}',
-                    if (raw['ping_ms'] != null) '${raw['ping_ms']} ms',
-                    if (raw['tun_ping_ms'] != null) 'tun ${raw['tun_ping_ms']} ms',
-                    if (raw['loss_pct'] != null) 'loss ${raw['loss_pct']}%',
-                  ].join(' • ')),
-                  trailing: _adding == '${raw['endpoint']}'
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : FilledButton(
-                          onPressed: _adding == null ? () => _add(raw.cast<String, dynamic>()) : null,
-                          child: Text(getLocalText.s("Add to servers")),
-                        ),
-                ),
-              ),
         ],
       ),
     );
