@@ -5,7 +5,9 @@ import android.app.AlertDialog
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
+import android.util.Base64
 import android.widget.Toast
+import com.leadaxe.lxbox.MainActivity
 import com.leadaxe.lxbox.R
 
 /// §707 — цель системного «Поделиться» (файлы или текст) для Taildrop.
@@ -28,6 +30,7 @@ class TaildropShareActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         readIntent(intent)
+        if (tryImportConfig()) return
         if (uris.isEmpty() && text.isNullOrEmpty()) {
             toast(L10n.str(this, R.string.taildrop_nothing_to_send))
             finish()
@@ -72,6 +75,38 @@ class TaildropShareActivity : Activity() {
             val clip = intent.clipData ?: return
             for (i in 0 until clip.itemCount) clip.getItemAt(i).uri?.let { uris.add(it) }
         }
+    }
+
+    /// WarpScout (and similar scanners) share a ready WARP config. If the shared
+    /// payload looks like WireGuard/AmneziaWG/sing-box config, hand it to LxBox's
+    /// own lxbox://node/<base64> deep link instead of treating it as Taildrop.
+    private fun tryImportConfig(): Boolean {
+        val raw = text?.takeIf { it.isNotBlank() } ?: run {
+            val u = uris.firstOrNull() ?: return false
+            runCatching {
+                contentResolver.openInputStream(u)?.use { input ->
+                    val bytes = input.readBytes()
+                    if (bytes.size > 512 * 1024) null else bytes.toString(Charsets.UTF_8)
+                }
+            }.getOrNull()?.takeIf { it.isNotBlank() } ?: return false
+        }
+        val t = raw.trim()
+        val looksLikeConfig = (t.startsWith("{") &&
+            (t.contains("\"outbounds\"") || t.contains("\"endpoints\"") || t.contains("\"wireguard\""))) ||
+            (t.contains("[Interface]") && (t.contains("PrivateKey") || t.contains("Address")))
+        if (!looksLikeConfig) return false
+        val b64 = Base64.encodeToString(
+            t.toByteArray(Charsets.UTF_8),
+            Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING,
+        )
+        startActivity(
+            Intent(this, MainActivity::class.java)
+                .setAction(Intent.ACTION_VIEW)
+                .setData(Uri.parse("lxbox://node/$b64"))
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        )
+        finish()
+        return true
     }
 
     private fun onSnapshot(snapshot: List<Map<String, Any>>?, off: Set<String>) {
