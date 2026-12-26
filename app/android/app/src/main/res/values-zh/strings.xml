@@ -68,7 +68,7 @@
     <string name="openconnect_sign_in_text">网关正在等待验证码或浏览器登录。点按继续。</string>
     <!-- §707 — Taildrop -->
     <string name="taildrop_channel_name">Taildrop</string>
-    <string name="taildrop_share_label">LxBox</string>
+    <string name="taildrop_share_label">Kordon</string>
     <string name="taildrop_sending_title">正在发送到 %1$s</string>
     <string name="taildrop_sent_title">已发送到 %1$s</string>
     <string name="taildrop_failed_title">无法发送到 %1$s</string>

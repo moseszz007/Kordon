@@ -477,7 +477,7 @@ class LxBoxApp extends StatelessWidget {
         // per-build присваивания активного локализатора не требуется.
         return MaterialApp(
           navigatorKey: _rootNavigatorKey,
-          title: 'L×Box',
+          title: 'Kordon',
           theme: ThemeData(
             colorScheme: ColorScheme.fromSeed(seedColor: themeNotifier.seed),
             useMaterial3: true,

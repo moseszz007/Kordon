@@ -3,7 +3,7 @@
      literals). Wire values (broadcast actions, extras, channel IDs, pref
      names, FGS subtype) intentionally stay in Kotlin/manifest. -->
 <resources>
-    <string name="app_name" translatable="false">L×Box</string>
+    <string name="app_name" translatable="false">Kordon</string>
 
     <!-- Quick Connect (tile / shortcuts consent flow) -->
     <string name="qc_first_open">Opening L×Box for VPN permission (one-time)</string>
@@ -72,7 +72,7 @@
     <string name="openconnect_sign_in_text">The gateway is waiting for a code or a browser sign-in. Tap to continue.</string>
     <!-- §707 — Taildrop -->
     <string name="taildrop_channel_name">Taildrop</string>
-    <string name="taildrop_share_label">LxBox</string>
+    <string name="taildrop_share_label">Kordon</string>
     <string name="taildrop_sending_title">Sending to %1$s</string>
     <string name="taildrop_sent_title">Sent to %1$s</string>
     <string name="taildrop_failed_title">Couldn\'t send to %1$s</string>

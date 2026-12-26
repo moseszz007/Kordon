@@ -1281,7 +1281,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
           primary: !compact,
           leading: const HomeMenuButton(),
           // l10n-exempt: brand name, идентичен во всех локалях
-          title: const Text('L×Box'),
+          title: const Text('Kordon'),
           // §417 — имя текущего workspace + попап Load / Save as.
           actions: [
             WorkspaceMenuButton(stopVpn: _stopForWorkspaceSwitch),
