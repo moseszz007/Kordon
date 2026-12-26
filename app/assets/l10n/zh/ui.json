@@ -9296,16 +9296,16 @@
     "value": "Telegram WS Proxy"
   },
   "Routes Telegram traffic through the embedded tg-ws-proxy (WebSocket) instead of the VPN tunnel. Other apps keep using the selected VPN connection. Restart VPN to apply.": {
-    "value": "????? tg-ws-proxy?WebSocket??? Telegram ?????? VPN ????????????? VPN ???????? VPN?"
+    "value": "通过内置的 tg-ws-proxy（WebSocket）路由 Telegram 流量，而不是 VPN 隧道。其他应用继续使用所选 VPN 连接。应用需重启 VPN。"
   },
   "Telegram WS Proxy enabled. Restart VPN to apply.": {
-    "value": "Telegram WS Proxy ??????? VPN ????"
+    "value": "Telegram WS Proxy 已启用。请重启 VPN 以应用。"
   },
   "Telegram WS Proxy disabled. Restart VPN to apply.": {
-    "value": "Telegram WS Proxy ??????? VPN ????"
+    "value": "Telegram WS Proxy 已禁用。请重启 VPN 以应用。"
   },
   "Connection mode": {
-    "value": "????"
+    "value": "连接模式"
   },
   "VPN": {
     "value": "VPN"
