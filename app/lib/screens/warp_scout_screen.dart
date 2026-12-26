@@ -8,6 +8,7 @@ import '../controllers/subscription_controller.dart';
 import '../services/l10n/locale_controller.dart';
 import '../services/subscription/auto_updater.dart';
 import '../services/warpscout_service.dart';
+import '../widgets/safe_bottom.dart';
 import 'subscriptions_screen.dart';
 
 /// Curated list of Russian domains for the MASQUE H2 SNI checker. Kept short:
@@ -177,7 +178,7 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(getLocalText.s("WarpScout"))),
       body: ListView(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(12).withSafeBottom(context),
         children: [
           Wrap(
             spacing: 8,
