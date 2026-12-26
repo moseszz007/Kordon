@@ -1,19 +1,21 @@
-# L×Box
+# Kordon
 
 [English](README.md) | **Русский** | [简体中文](README.zh-CN.md)
 
-[![GitHub](https://img.shields.io/badge/GitHub-Leadaxe%2FLxBox-blue)](https://github.com/Leadaxe/LxBox)
+[![GitHub](https://img.shields.io/badge/GitHub-moseszz007%2FKordon-blue)](https://github.com/moseszz007/Kordon)
 [![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/github/v/release/Leadaxe/LxBox?label=version)](https://github.com/Leadaxe/LxBox/releases)
+[![Version](https://img.shields.io/github/v/release/moseszz007/Kordon?label=version)](https://github.com/moseszz007/Kordon/releases)
 [![Dart](https://img.shields.io/badge/Dart-3.11%2B-blue)](https://dart.dev/)
+
+> **Kordon** — ребрендинг-форк LxBox: встроенный Telegram WS Proxy, встроенный WarpScout с MASQUE H2 SNI-checker, зелёная тема Kordon и application id `com.moseszz007.kordon`.
 
 **Одна кнопка для новичка — практически безграничные возможности для эксперта.**
 
-L×Box — бесплатный VPN- и прокси-клиент для Android с открытым исходным кодом на базе ядра [sing-box-lx](https://github.com/Leadaxe/sing-box-lx), форка [sing-box](https://sing-box.sagernet.org/).
+Kordon — бесплатный VPN- и прокси-клиент для Android с открытым исходным кодом на базе ядра [sing-box-lx](https://github.com/Leadaxe/sing-box-lx), форка [sing-box](https://sing-box.sagernet.org/).
 
 Первый защищённый туннель запускается одним нажатием — через бесплатный Cloudflare WARP. Никаких сложных настроек: установите приложение и пользуйтесь. Подписка добавляется обычной ссылкой и сразу готова к работе.
 
-Опытным пользователям L×Box даёт полный контроль над сетевым трафиком:
+Опытным пользователям Kordon даёт полный контроль над сетевым трафиком:
 
 - 17 протоколов, работающих одновременно в любых комбинациях, включая WireGuard · AmneziaWG · Tailscale · VLESS (Reality, XHTTP) · Shadowsocks · Trojan · VMess · Hysteria2 · TUIC · OpenVPN;
 - любые сочетания серверов, многоступенчатые цепочки туннелей, балансировка трафика и автовыбор соединения;
@@ -21,23 +23,23 @@ L×Box — бесплатный VPN- и прокси-клиент для Android
 - тонкая настройка DNS;
 - инструменты анализа и профилирования сетевого трафика.
 
-Вы сами решаете, насколько глубоко погружаться в настройки. Без рекламы, без сторонней аналитики, без аккаунта L×Box; статистика использования — по желанию: приложение спрашивает один раз при первом запуске (в версиях из Google Play и с GitHub галочка поставлена, в версии из F-Droid снята), выключить можно в любой момент. Интерфейс на русском и английском.
+Вы сами решаете, насколько глубоко погружаться в настройки. Без рекламы, без сторонней аналитики, без аккаунта Kordon; статистика использования — по желанию: приложение спрашивает один раз при первом запуске (в версиях из Google Play и с GitHub галочка поставлена, в версии из F-Droid снята), выключить можно в любой момент. Интерфейс на русском и английском.
 
 <p align="center">
   <a href="https://f-droid.org/ru/packages/com.leadaxe.lxbox/"><img src="https://f-droid.org/badge/get-it-on-ru.png" alt="Доступно на F-Droid" height="80"></a>
   <a href="https://play.google.com/store/apps/details?id=com.leadaxe.lxbox"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/ru_badge_web_generic.png" alt="Доступно в Google Play" height="80"></a>
-  <a href="https://github.com/Leadaxe/LxBox"><img src="docs/badges/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
+  <a href="https://github.com/moseszz007/Kordon"><img src="docs/badges/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
 </p>
 
-**[Скачать последний релиз](https://github.com/Leadaxe/LxBox/releases/latest)** | **[English README](README.md)** | **[Руководство пользователя](docs/USER_GUIDE.ru.md)** | **[Поддержать проект](docs/DONATE.ru.md)** | **[Реестр публичных серверов](docs/PUBLIC_SOURCES.ru.md)**
+**[Скачать последний релиз](https://github.com/moseszz007/Kordon/releases/latest)** | **[English README](README.md)** | **[Руководство пользователя](docs/USER_GUIDE.ru.md)** | **[Поддержать проект](docs/DONATE.ru.md)** | **[Реестр публичных серверов](docs/PUBLIC_SOURCES.ru.md)**
 
 Для компьютера (Windows, macOS): [Sing-Box Launcher](https://github.com/Leadaxe/singbox-launcher)
 
 ---
 
-## Для чего L×Box
+## Для чего Kordon
 
-- **VLESS, WARP и Tailscale одновременно.** Android разрешает только один активный `VpnService`, поэтому приложение VLESS, приложение Cloudflare WARP и приложение Tailscale вместе не работают: кто стартовал последним, тот и забирает туннель. L×Box запускает все три как исходящие и endpoint'ы внутри одного ядра, а правила маршрутизации решают, куда идёт трафик.
+- **VLESS, WARP и Tailscale одновременно.** Android разрешает только один активный `VpnService`, поэтому приложение VLESS, приложение Cloudflare WARP и приложение Tailscale вместе не работают: кто стартовал последним, тот и забирает туннель. Kordon запускает все три как исходящие и endpoint'ы внутри одного ядра, а правила маршрутизации решают, куда идёт трафик.
 - **Прокси через WARP.** Трафик выходит через ваш сервер VLESS, а затем через Cloudflare WARP, и сайт назначения не видит адрес VPS. Собирается как **цепочка** (явный многохоповый маршрут в интерфейсе) или как **detour** (один узел идёт через другой). Оба варианта проверяются до сборки конфига: детектор циклов и задержка по каждому хопу.
 - **Tailnet с телефона без приложения Tailscale.** Endpoint `tailscale` работает внутри ядра: MagicDNS, exit node и пинг устройств.
 - **Устойчивые протоколы.** REALITY, XHTTP, фрагментация TLS, ECH, отпечатки uTLS, обфускация AmneziaWG 1.x/2.0 и MASQUE поверх QUIC — настраивается на каждом узле.
@@ -46,27 +48,27 @@ L×Box — бесплатный VPN- и прокси-клиент для Android
 
 ## Частые вопросы
 
-**L×Box бесплатный?** Да — свободный и открытый, лицензия GPL-3.0, без рекламы, трекеров, сторонней аналитики и без учётной записи. Статистика использования — по желанию: приложение спрашивает один раз при первом запуске, в версиях из Google Play и с GitHub галочка поставлена, в версии из F-Droid снята; выключить можно в любой момент в App Settings → General.
+**Kordon бесплатный?** Да — свободный и открытый, лицензия GPL-3.0, без рекламы, трекеров, сторонней аналитики и без учётной записи. Статистика использования — по желанию: приложение спрашивает один раз при первом запуске, в версиях из Google Play и с GitHub галочка поставлена, в версии из F-Droid снята; выключить можно в любой момент в App Settings → General.
 
-**Чем отличается от sing-box for Android (SFA)?** SFA — эталонный клиент команды SagerNet: ему отдают сырой JSON. У L×Box полный интерфейс для подписок, узлов, маршрутизации, DNS и диагностики и своё ядро (`sing-box-lx`): AmneziaWG 2.0, нативный XHTTP, исходящий MASQUE, round-robin-балансировщик и idle-suspend простаивающих туннелей. Сырой JSON тоже работает — есть редактор конфига и закрепление конфига.
+**Чем отличается от sing-box for Android (SFA)?** SFA — эталонный клиент команды SagerNet: ему отдают сырой JSON. У Kordon полный интерфейс для подписок, узлов, маршрутизации, DNS и диагностики и своё ядро (`sing-box-lx`): AmneziaWG 2.0, нативный XHTTP, исходящий MASQUE, round-robin-балансировщик и idle-suspend простаивающих туннелей. Сырой JSON тоже работает — есть редактор конфига и закрепление конфига.
 
-**Чем отличается от Hiddify, NekoBox или Karing?** Тем, куда может вести правило. В этих клиентах правило отправляет трафик в Proxy, Direct или Block. В L×Box правило отправляет трафик в Направление — именованную группу серверов, и одновременно работает любое число Направлений: разные приложения и сайты в одно и то же время выходят через разные серверы. Прокси, Cloudflare WARP, AmneziaWG и узел Tailscale работают вместе в одном VPN-слоте Android, между ними строятся цепочки, а по каждому соединению видно, какое правило и какой выход сработали.
+**Чем отличается от Hiddify, NekoBox или Karing?** Тем, куда может вести правило. В этих клиентах правило отправляет трафик в Proxy, Direct или Block. В Kordon правило отправляет трафик в Направление — именованную группу серверов, и одновременно работает любое число Направлений: разные приложения и сайты в одно и то же время выходят через разные серверы. Прокси, Cloudflare WARP, AmneziaWG и узел Tailscale работают вместе в одном VPN-слоте Android, между ними строятся цепочки, а по каждому соединению видно, какое правило и какой выход сработали.
 
-L×Box поставляет свой форк ядра — [sing-box-lx](https://github.com/Leadaxe/sing-box-lx). На него опираются и другие проекты: Hiddify в [благодарностях](https://github.com/hiddify/hiddify-app#️-acknowledgements) называет `Leadaxe/sing-box-lx` и `Leadaxe/utls-lx` среди проектов, чьи наработки вошли в его собственный форк sing-box (на ноябрь 2026).
+Kordon поставляет свой форк ядра — [sing-box-lx](https://github.com/Leadaxe/sing-box-lx). На него опираются и другие проекты: Hiddify в [благодарностях](https://github.com/hiddify/hiddify-app#️-acknowledgements) называет `Leadaxe/sing-box-lx` и `Leadaxe/utls-lx` среди проектов, чьи наработки вошли в его собственный форк sing-box (на ноябрь 2026).
 
 **Нужен root?** Нет.
 
 **Есть Cloudflare WARP?** Да — одно нажатие «Получить WARP» регистрирует учётную запись и создаёт ключи WireGuard или MASQUE на устройстве. Приватный ключ не покидает телефон. Ключи лицензии WARP+ поддерживаются.
 
-**Где скачать?** [GitHub Releases](https://github.com/Leadaxe/LxBox/releases/latest), [F-Droid](https://f-droid.org/ru/packages/com.leadaxe.lxbox/) и [Google Play](https://play.google.com/store/apps/details?id=com.leadaxe.lxbox).
+**Где скачать?** [GitHub Releases](https://github.com/moseszz007/Kordon/releases/latest), [F-Droid](https://f-droid.org/ru/packages/com.leadaxe.lxbox/) и [Google Play](https://play.google.com/store/apps/details?id=com.leadaxe.lxbox).
 
 ---
 
 ## Назначение и условия использования
 
-**L×Box — профессиональный инструмент настройки сетевой безопасности, маршрутизации и проверки работоспособности сети.**
+**Kordon — профессиональный инструмент настройки сетевой безопасности, маршрутизации и проверки работоспособности сети.**
 
-Использование L×Box разрешается только при строгом соблюдении законов страны, на территории которой инструмент применяется. Любое использование в нарушение этих законов запрещено. Полную ответственность за соблюдение законодательства несёт пользователь.
+Использование Kordon разрешается только при строгом соблюдении законов страны, на территории которой инструмент применяется. Любое использование в нарушение этих законов запрещено. Полную ответственность за соблюдение законодательства несёт пользователь.
 
 ---
 
@@ -310,7 +312,7 @@ Auto-группа Направления умеет не только выбир
 - **Детектор циклов** — замкнутое кольцо останавливает сборку конфига с перечислением виновников; тап по виновнику ведёт к владельцу узла
 - **⚠-граф зависимостей** — мёртвый узел, через который ходят другие, помечается на главном экране (см. Главный экран)
 - **AmneziaWG поверх WireGuard-детура** работает (ядровый guard снят после end-to-end проверки)
-- Вся цепочка живёт внутри одного туннеля L×Box — это не VPN-поверх-VPN на уровне ОС и дешевле по ресурсам
+- Вся цепочка живёт внутри одного туннеля Kordon — это не VPN-поверх-VPN на уровне ОС и дешевле по ресурсам
 </details>
 
 <details>
@@ -452,7 +454,7 @@ Auto-группа Направления умеет не только выбир
 
 Спецификации лежат в [`docs/spec/`](docs/spec/README.ru.md): фичи как чёрные ящики в `features/`, история реализации в `tasks/`.
 
-L×Box построен вокруг **3-слойного parser/builder pipeline**:
+Kordon построен вокруг **3-слойного parser/builder pipeline**:
 
 ```
 UI / Controller
@@ -489,7 +491,7 @@ Spec-driven development — спецификации документируют 
 | [Индекс документации](docs/README.md)        | Карта всех доков — начинать отсюда                        |
 | [Поддержать проект](docs/DONATE.ru.md)      | Способы поддержки: GitHub Sponsors, криптовалюта и как помочь не деньгами |
 | [Руководство пользователя](docs/USER_GUIDE.ru.md) | Как это работает: ступени трафика, Направления, цепочки, detour, DNS — не про код, про логику. Плюс рецепты: раздача VPN по Wi-Fi через прокси, связка с ByeDPI |
-| [Автоматизация](docs/AUTOMATION.md)          | Управление L×Box из Tasker / MacroDroid через Public Intent API (команды + события, Wi-Fi-триггеры) |
+| [Автоматизация](docs/AUTOMATION.md)          | Управление Kordon из Tasker / MacroDroid через Public Intent API (команды + события, Wi-Fi-триггеры) |
 | [Debug API](docs/api/debug-api-reference.md) | HTTP-поверхность управления и диагностики (CRUD подписок и правил, start/stop, конфиг, логи, профайлер) |
 | [Безопасность](docs/SECURITY.md)             | Модель угроз — защита от утечек, локальная поверхность атаки, секреты на устройстве |
 | [Документация протоколов](docs/PROTOCOLS.md) | URI-форматы, параметры, маппинг в sing-box                |
@@ -520,6 +522,6 @@ Spec-driven development — спецификации документируют 
 
 ## Лицензия
 
-L×Box распространяется на условиях [GNU General Public License v3.0](LICENSE).
+Kordon распространяется на условиях [GNU General Public License v3.0](LICENSE).
 
-Коммерческая лицензия от Leadaxe возможна **только на собственный код Leadaxe в L×Box**. L×Box линкуется с [`libbox`](https://github.com/SagerNet/sing-box) (sing-box, GPLv3), поэтому собранный L×Box в любом случае остаётся под GPLv3 — коммерческая лицензия только от Leadaxe не делает L×Box пригодным для проприетарного продукта. Область применения и ограничения: [LICENSING.md](LICENSING.md). Запросы: [ledaxe@gmail.com](mailto:ledaxe@gmail.com).
+Коммерческая лицензия от Leadaxe возможна **только на собственный код Leadaxe в Kordon**. Kordon линкуется с [`libbox`](https://github.com/SagerNet/sing-box) (sing-box, GPLv3), поэтому собранный Kordon в любом случае остаётся под GPLv3 — коммерческая лицензия только от Leadaxe не делает Kordon пригодным для проприетарного продукта. Область применения и ограничения: [LICENSING.md](LICENSING.md). Запросы: [ledaxe@gmail.com](mailto:ledaxe@gmail.com).

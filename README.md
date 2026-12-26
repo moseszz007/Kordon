@@ -1,15 +1,17 @@
-# L×Box — sing-box VPN client for Android
+# Kordon — sing-box VPN client for Android
 
 **English** | [Русский](README.ru.md) | [简体中文](README.zh-CN.md)
 
-[![GitHub](https://img.shields.io/badge/GitHub-Leadaxe%2FLxBox-blue)](https://github.com/Leadaxe/LxBox)
+[![GitHub](https://img.shields.io/badge/GitHub-moseszz007%2FKordon-blue)](https://github.com/moseszz007/Kordon)
 [![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/github/v/release/Leadaxe/LxBox?label=version)](https://github.com/Leadaxe/LxBox/releases)
+[![Version](https://img.shields.io/github/v/release/moseszz007/Kordon?label=version)](https://github.com/moseszz007/Kordon/releases)
 [![Dart](https://img.shields.io/badge/Dart-3.11%2B-blue)](https://dart.dev/)
+
+> **Kordon** is a rebranded fork of LxBox: embedded Telegram WS Proxy, embedded WarpScout with MASQUE H2 SNI checker, Kordon green theme, and application id `com.moseszz007.kordon`.
 
 **One button for a beginner, nearly limitless options for an expert.**
 
-**L×Box** (also written *LxBox*) is a free, open-source **VPN and proxy client for Android**
+**Kordon** is a free, open-source **VPN and proxy client for Android**
 built on the [sing-box-lx](https://github.com/Leadaxe/sing-box-lx) core, a [sing-box](https://sing-box.sagernet.org/) fork.
 
 The first secure tunnel starts with a single tap, over free Cloudflare WARP. Nothing to
@@ -27,26 +29,26 @@ Experienced users get full control over their network traffic:
 - fine-grained DNS control;
 - tools for analysing and profiling network traffic.
 
-How deep you go into the settings is up to you. No ads, no third-party analytics, no L×Box account; optional usage statistics, asked once at first run (ticked in the Google Play and GitHub versions, unticked in the F-Droid version) and can be turned off any time.
+How deep you go into the settings is up to you. No ads, no third-party analytics, no Kordon account; optional usage statistics, asked once at first run (ticked in the Google Play and GitHub versions, unticked in the F-Droid version) and can be turned off any time.
 English and Russian UI.
 
 <p align="center">
-  <a href="https://f-droid.org/en/packages/com.leadaxe.lxbox/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get L×Box on F-Droid" height="80"></a>
-  <a href="https://play.google.com/store/apps/details?id=com.leadaxe.lxbox"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get L×Box on Google Play" height="80"></a>
-  <a href="https://github.com/Leadaxe/LxBox/releases/latest"><img src="docs/badges/get-it-on-github.png" alt="Download L×Box APK from GitHub" height="80"></a>
+  <a href="https://f-droid.org/en/packages/com.leadaxe.lxbox/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get Kordon on F-Droid" height="80"></a>
+  <a href="https://play.google.com/store/apps/details?id=com.leadaxe.lxbox"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get Kordon on Google Play" height="80"></a>
+  <a href="https://github.com/moseszz007/Kordon/releases/latest"><img src="docs/badges/get-it-on-github.png" alt="Download Kordon APK from GitHub" height="80"></a>
 </p>
 
-**[Download the latest APK](https://github.com/Leadaxe/LxBox/releases/latest)** | **[Документация на русском](README.ru.md)** | **[User Guide](docs/USER_GUIDE.md)** | **[Support the project](docs/DONATE.md)** | **[Public servers registry](docs/PUBLIC_SOURCES.md)**
+**[Download the latest APK](https://github.com/moseszz007/Kordon/releases/latest)** | **[Документация на русском](README.ru.md)** | **[User Guide](docs/USER_GUIDE.md)** | **[Support the project](docs/DONATE.md)** | **[Public servers registry](docs/PUBLIC_SOURCES.md)**
 
 Desktop (Windows, macOS): [Sing-Box Launcher](https://github.com/Leadaxe/singbox-launcher)
 
 ---
 
-## What L×Box is for
+## What Kordon is for
 
 - **Run VLESS + WARP + Tailscale at the same time.** Android allows only one active
   `VpnService`, so a VLESS app, the Cloudflare WARP app and the Tailscale app cannot run
-  together — whichever starts last takes the tunnel. L×Box runs all three as outbounds
+  together — whichever starts last takes the tunnel. Kordon runs all three as outbounds
   and endpoints inside one core, with routing rules deciding what goes where.
 - **Chain a proxy through WARP.** Send traffic out through your VLESS server and then
   through Cloudflare WARP, so the destination site never sees your VPS address. Build it
@@ -65,24 +67,24 @@ Desktop (Windows, macOS): [Sing-Box Launcher](https://github.com/Leadaxe/singbox
 
 ## Frequently asked questions
 
-**Is L×Box free?** Yes — free and open source under GPL-3.0, with no ads, no trackers,
+**Is Kordon free?** Yes — free and open source under GPL-3.0, with no ads, no trackers,
 no third-party analytics and no account required. Optional usage statistics: the app asks once at first run, with the box ticked in the Google Play and GitHub versions and unticked in the F-Droid version; they can be turned off any time in App Settings → General.
 
 **How is it different from sing-box for Android (SFA)?** SFA is the reference client from
-the SagerNet team: you hand it raw JSON. L×Box has a full UI for subscriptions, nodes,
+the SagerNet team: you hand it raw JSON. Kordon has a full UI for subscriptions, nodes,
 routing, DNS and diagnostics, and ships a fork of the core (`sing-box-lx`) that adds
 AmneziaWG 2.0, native XHTTP, a MASQUE outbound, a round-robin load balancer and
 idle-suspend. Raw JSON still works — there is a config editor and config pinning.
 
 **How is it different from Hiddify, NekoBox or Karing?** In what the rules can point
-to. In those clients a rule sends traffic to Proxy, Direct or Block. In L×Box a rule
+to. In those clients a rule sends traffic to Proxy, Direct or Block. In Kordon a rule
 sends traffic to a Direction — a named group of servers — and any number of Directions
 are live at once, so different apps and sites leave through different servers at the
 same time. A proxy, Cloudflare WARP, AmneziaWG and a Tailscale node work together in
 one Android VPN slot, with chains between them and a per-connection view of which
 rule and which exit were used.
 
-L×Box ships its own core fork, [sing-box-lx](https://github.com/Leadaxe/sing-box-lx).
+Kordon ships its own core fork, [sing-box-lx](https://github.com/Leadaxe/sing-box-lx).
 Other projects build on it too: Hiddify lists `Leadaxe/sing-box-lx` and
 `Leadaxe/utls-lx` in its
 [acknowledgements](https://github.com/hiddify/hiddify-app#️-acknowledgements) among the
@@ -94,7 +96,7 @@ projects whose work its own sing-box fork includes (as of November 2026).
 generates the WireGuard or MASQUE keys on the device. The private key never leaves the
 phone. WARP+ license keys are supported.
 
-**Where can I download it?** [GitHub Releases](https://github.com/Leadaxe/LxBox/releases/latest),
+**Where can I download it?** [GitHub Releases](https://github.com/moseszz007/Kordon/releases/latest),
 [F-Droid](https://f-droid.org/en/packages/com.leadaxe.lxbox/) and
 [Google Play](https://play.google.com/store/apps/details?id=com.leadaxe.lxbox).
 
@@ -102,38 +104,38 @@ phone. WARP+ license keys are supported.
 
 ## Purpose and terms of use
 
-**L×Box is a professional tool for network security, routing and network health checks.**
+**Kordon is a professional tool for network security, routing and network health checks.**
 
-Use of L×Box is allowed only in strict compliance with the laws of the country where the tool is used. Any use that violates those laws is prohibited. Full responsibility for compliance with the law lies with the user.
+Use of Kordon is allowed only in strict compliance with the laws of the country where the tool is used. Any use that violates those laws is prohibited. Full responsibility for compliance with the law lies with the user.
 
 ---
 
 ## Screenshots
 
 <p align="center">
-<img src="docs/screenshots/home.jpg" width="240" alt="L×Box home screen — node list with ping and one-tap VPN connect"/>
-<img src="docs/screenshots/servers.jpg" width="240" alt="L×Box servers screen — subscriptions with traffic and expiry, folders, a hop chain and WARP"/>
-<img src="docs/screenshots/get_warp.jpg" width="240" alt="L×Box Get WARP — a free Cloudflare WARP tunnel over WireGuard or MASQUE set up inside the app"/>
+<img src="docs/screenshots/home.jpg" width="240" alt="Kordon home screen — node list with ping and one-tap VPN connect"/>
+<img src="docs/screenshots/servers.jpg" width="240" alt="Kordon servers screen — subscriptions with traffic and expiry, folders, a hop chain and WARP"/>
+<img src="docs/screenshots/get_warp.jpg" width="240" alt="Kordon Get WARP — a free Cloudflare WARP tunnel over WireGuard or MASQUE set up inside the app"/>
 </p>
 <p align="center">
-<img src="docs/screenshots/hop_chain.jpg" width="240" alt="L×Box hop chain — one server through another, set in the interface"/>
-<img src="docs/screenshots/routing.jpg" width="240" alt="L×Box routing rules and presets"/>
-<img src="docs/screenshots/routing_rules.jpg" width="240" alt="L×Box routing rule editor — rule sets, domains, suffixes, IP ranges"/>
+<img src="docs/screenshots/hop_chain.jpg" width="240" alt="Kordon hop chain — one server through another, set in the interface"/>
+<img src="docs/screenshots/routing.jpg" width="240" alt="Kordon routing rules and presets"/>
+<img src="docs/screenshots/routing_rules.jpg" width="240" alt="Kordon routing rule editor — rule sets, domains, suffixes, IP ranges"/>
 </p>
 <p align="center">
-<img src="docs/screenshots/app_picker.jpg" width="240" alt="L×Box per-app split tunneling"/>
-<img src="docs/screenshots/dns_settings.jpg" width="240" alt="L×Box DNS servers over UDP, DoT and DoH"/>
-<img src="docs/screenshots/workspaces.jpg" width="240" alt="L×Box workspaces — separate sets of servers and rules"/>
+<img src="docs/screenshots/app_picker.jpg" width="240" alt="Kordon per-app split tunneling"/>
+<img src="docs/screenshots/dns_settings.jpg" width="240" alt="Kordon DNS servers over UDP, DoT and DoH"/>
+<img src="docs/screenshots/workspaces.jpg" width="240" alt="Kordon workspaces — separate sets of servers and rules"/>
 </p>
 <p align="center">
-<img src="docs/screenshots/statistics.jpg" width="240" alt="L×Box live connections with the rule and exit of each"/>
-<img src="docs/screenshots/url_check.jpg" width="240" alt="L×Box URL check — every step of the route with its timing"/>
-<img src="docs/screenshots/speed_test.jpg" width="240" alt="L×Box built-in speed test"/>
+<img src="docs/screenshots/statistics.jpg" width="240" alt="Kordon live connections with the rule and exit of each"/>
+<img src="docs/screenshots/url_check.jpg" width="240" alt="Kordon URL check — every step of the route with its timing"/>
+<img src="docs/screenshots/speed_test.jpg" width="240" alt="Kordon built-in speed test"/>
 </p>
 <p align="center">
-<img src="docs/screenshots/vpn_settings.jpg" width="240" alt="L×Box VPN service settings"/>
-<img src="docs/screenshots/config_editor.jpg" width="240" alt="L×Box config editor — the sing-box JSON as it runs"/>
-<img src="docs/screenshots/home_dark.jpg" width="240" alt="L×Box dark theme"/>
+<img src="docs/screenshots/vpn_settings.jpg" width="240" alt="Kordon VPN service settings"/>
+<img src="docs/screenshots/config_editor.jpg" width="240" alt="Kordon config editor — the sing-box JSON as it runs"/>
+<img src="docs/screenshots/home_dark.jpg" width="240" alt="Kordon dark theme"/>
 </p>
 
 ### AI assistant
@@ -141,14 +143,14 @@ Use of L×Box is allowed only in strict compliance with the laws of the country 
 Describe what you want in plain words. The assistant reads the settings and logs, finds the cause and makes the changes; each one is shown on a card and can be undone. With your own model it asks before every change, and before deleting data it always asks. You decide in the chat settings what it does without asking.
 
 <p align="center">
-<img src="docs/screenshots/ai_checkup.jpg" width="240" alt="L×Box AI assistant — a checkup of the settings with what is worth fixing first"/>
-<img src="docs/screenshots/ai_country.jpg" width="240" alt="L×Box AI assistant — one app through a chosen country, changes shown on a card before applying"/>
-<img src="docs/screenshots/ai_verify.jpg" width="240" alt="L×Box AI assistant — after applying it checks the new route and reports what changed"/>
+<img src="docs/screenshots/ai_checkup.jpg" width="240" alt="Kordon AI assistant — a checkup of the settings with what is worth fixing first"/>
+<img src="docs/screenshots/ai_country.jpg" width="240" alt="Kordon AI assistant — one app through a chosen country, changes shown on a card before applying"/>
+<img src="docs/screenshots/ai_verify.jpg" width="240" alt="Kordon AI assistant — after applying it checks the new route and reports what changed"/>
 </p>
 <p align="center">
-<img src="docs/screenshots/ai_changes.jpg" width="240" alt="L×Box AI assistant — every change listed on a card with Apply and Cancel"/>
-<img src="docs/screenshots/ai_delete.jpg" width="240" alt="L×Box AI assistant — deleting comes on a red card with a saved copy first"/>
-<img src="docs/screenshots/ai_rules.jpg" width="240" alt="L×Box AI assistant — routing rules explained in plain words"/>
+<img src="docs/screenshots/ai_changes.jpg" width="240" alt="Kordon AI assistant — every change listed on a card with Apply and Cancel"/>
+<img src="docs/screenshots/ai_delete.jpg" width="240" alt="Kordon AI assistant — deleting comes on a red card with a saved copy first"/>
+<img src="docs/screenshots/ai_rules.jpg" width="240" alt="Kordon AI assistant — routing rules explained in plain words"/>
 </p>
 
 ---
@@ -348,7 +350,7 @@ One server reaches the internet through another: `you → A → B → internet`.
 - **Cycle detector** — a closed loop stops the config build and names the culprits; tapping a culprit navigates to the owner of that node
 - **⚠ dependency graph** — a dead node that others route through is flagged on the home screen (see Home Screen)
 - **AmneziaWG over a WireGuard detour** works (the kernel guard was removed after end-to-end verification)
-- The whole chain lives inside a single L×Box tunnel — this is not OS-level VPN-over-VPN and is cheaper in resources
+- The whole chain lives inside a single Kordon tunnel — this is not OS-level VPN-over-VPN and is cheaper in resources
 </details>
 
 <details>
@@ -490,7 +492,7 @@ See [Protocol Documentation](docs/PROTOCOLS.md) for full URI format details and 
 
 Specifications live in [`docs/spec/`](docs/spec/README.md): black-box features in `features/`, implementation history in `tasks/`.
 
-L×Box is built around a **3-layer parser/builder pipeline**:
+Kordon is built around a **3-layer parser/builder pipeline**:
 
 ```
 UI / Controller
@@ -527,7 +529,7 @@ Full documentation map: **[docs/README.md](docs/README.md)**.
 | [Documentation index](docs/README.md) | Full map of all docs — start here |
 | [Support the project](docs/DONATE.md) | Ways to support: GitHub Sponsors, cryptocurrency, and how to help without money |
 | [User Guide](docs/USER_GUIDE.md) | How it works: traffic stages, directions, chains, detour, DNS — not about code, about the logic. Plus recipes: sharing the VPN over Wi-Fi via proxy, pairing with ByeDPI, and a regex reference |
-| [Automation](docs/AUTOMATION.md) | Automate L×Box from Tasker / MacroDroid via the Public Intent API (broadcast commands + events, Wi-Fi triggers) |
+| [Automation](docs/AUTOMATION.md) | Automate Kordon from Tasker / MacroDroid via the Public Intent API (broadcast commands + events, Wi-Fi triggers) |
 | [Debug API](docs/api/debug-api-reference.md) | Full HTTP control/diagnostics surface (subscriptions & rules CRUD, start/stop, config, logs, profiler) |
 | [Security](docs/SECURITY.md) | Threat model — traffic-leak protection, local attack surface, on-device secrets |
 | [Protocol Reference](docs/PROTOCOLS.md) | URI formats, parameters, sing-box mapping |
@@ -558,6 +560,6 @@ The script wraps `flutter build apk --release` with `--dart-define`s that embed 
 
 ## License
 
-L×Box is licensed under the [GNU General Public License v3.0](LICENSE).
+Kordon is licensed under the [GNU General Public License v3.0](LICENSE).
 
-Commercial licensing from Leadaxe may be available for **Leadaxe's own code in L×Box**. Note that L×Box links against [`libbox`](https://github.com/SagerNet/sing-box) (sing-box, GPLv3), so any compiled L×Box build remains under GPLv3 regardless — a Leadaxe-only commercial license cannot authorize embedding L×Box into a proprietary product. Scope and limits: [LICENSING.md](LICENSING.md). Inquiries: [ledaxe@gmail.com](mailto:ledaxe@gmail.com).
+Commercial licensing from Leadaxe may be available for **Leadaxe's own code in Kordon**. Note that Kordon links against [`libbox`](https://github.com/SagerNet/sing-box) (sing-box, GPLv3), so any compiled Kordon build remains under GPLv3 regardless — a Leadaxe-only commercial license cannot authorize embedding Kordon into a proprietary product. Scope and limits: [LICENSING.md](LICENSING.md). Inquiries: [ledaxe@gmail.com](mailto:ledaxe@gmail.com).

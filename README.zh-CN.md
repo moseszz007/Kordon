@@ -1,14 +1,16 @@
-# L×Box — 基于 sing-box 的 Android VPN 客户端
+
+> **Kordon** 是 LxBox 的品牌重塑分支：内置 Telegram WS Proxy、WarpScout 和 MASQUE H2 SNI 检查器、Kordon 绿色主题，应用包名为 `com.moseszz007.kordon`。
+# Kordon — 基于 sing-box 的 Android VPN 客户端
 
 [English](README.md) | [Русский](README.ru.md) | **简体中文**
 
-[![GitHub](https://img.shields.io/badge/GitHub-Leadaxe%2FLxBox-blue)](https://github.com/Leadaxe/LxBox)
+[![GitHub](https://img.shields.io/badge/GitHub-moseszz007%2FKordon-blue)](https://github.com/moseszz007/Kordon)
 [![License](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/github/v/release/Leadaxe/LxBox?label=version)](https://github.com/Leadaxe/LxBox/releases)
+[![Version](https://img.shields.io/github/v/release/moseszz007/Kordon?label=version)](https://github.com/moseszz007/Kordon/releases)
 
 **新手只需一个按钮，高手几乎没有限制。**
 
-**L×Box**（也写作 *LxBox*）是一款免费、开源的 **Android VPN 与代理客户端**，使用
+**Kordon**（也写作 *Kordon*）是一款免费、开源的 **Android VPN 与代理客户端**，使用
 [sing-box-lx](https://github.com/Leadaxe/sing-box-lx) 核心，即
 [sing-box](https://sing-box.sagernet.org/) 的一个分支。
 
@@ -24,26 +26,26 @@
 - 精细的 DNS 控制；
 - 网络流量分析与记录工具。
 
-设置用到多深由你决定。没有广告，没有第三方统计分析，不需要 L×Box 账号。使用情况统计是可选的：
+设置用到多深由你决定。没有广告，没有第三方统计分析，不需要 Kordon 账号。使用情况统计是可选的：
 应用在首次启动时询问一次（Google Play 版和 GitHub 版默认勾选，F-Droid 版默认不勾选），之后可以随时关闭。
 界面支持简体中文、英语和俄语。
 
 <p align="center">
-  <a href="https://f-droid.org/zh_Hans/packages/com.leadaxe.lxbox/"><img src="https://f-droid.org/badge/get-it-on.png" alt="从 F-Droid 获取 L×Box" height="80"></a>
-  <a href="https://play.google.com/store/apps/details?id=com.leadaxe.lxbox"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="从 Google Play 获取 L×Box" height="80"></a>
-  <a href="https://github.com/Leadaxe/LxBox/releases/latest"><img src="docs/badges/get-it-on-github.png" alt="从 GitHub 下载 L×Box APK" height="80"></a>
+  <a href="https://f-droid.org/zh_Hans/packages/com.leadaxe.lxbox/"><img src="https://f-droid.org/badge/get-it-on.png" alt="从 F-Droid 获取 Kordon" height="80"></a>
+  <a href="https://play.google.com/store/apps/details?id=com.leadaxe.lxbox"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="从 Google Play 获取 Kordon" height="80"></a>
+  <a href="https://github.com/moseszz007/Kordon/releases/latest"><img src="docs/badges/get-it-on-github.png" alt="从 GitHub 下载 Kordon APK" height="80"></a>
 </p>
 
-**[下载最新 APK](https://github.com/Leadaxe/LxBox/releases/latest)** | **[完整说明（英文）](README.md)** | **[用户指南（英文）](docs/USER_GUIDE.md)** | **[支持本项目（英文）](docs/DONATE.md)** | **[公共服务器列表（英文）](docs/PUBLIC_SOURCES.md)**
+**[下载最新 APK](https://github.com/moseszz007/Kordon/releases/latest)** | **[完整说明（英文）](README.md)** | **[用户指南（英文）](docs/USER_GUIDE.md)** | **[支持本项目（英文）](docs/DONATE.md)** | **[公共服务器列表（英文）](docs/PUBLIC_SOURCES.md)**
 
 桌面端（Windows、macOS）：[Sing-Box Launcher](https://github.com/Leadaxe/singbox-launcher)
 
 ---
 
-## L×Box 能做什么
+## Kordon 能做什么
 
 - **同时运行 VLESS + WARP + Tailscale。** Android 只允许一个活动的 `VpnService`，所以 VLESS 应用、
-  Cloudflare WARP 应用和 Tailscale 应用无法同时工作，最后启动的那个会占用隧道。L×Box 把三者作为
+  Cloudflare WARP 应用和 Tailscale 应用无法同时工作，最后启动的那个会占用隧道。Kordon 把三者作为
   outbound 和 endpoint 放进同一个核心，由路由规则决定流量走哪里。
 - **代理之后再经过 WARP。** 流量先经过你的 VLESS 服务器，再经过 Cloudflare WARP，目标网站看不到你的
   VPS 地址。可以用**链**（在界面中逐跳搭建的多跳路径）实现，也可以用 **detour**（让一个节点经由另一个节点）
@@ -60,7 +62,7 @@
 
 1. 从 [Google Play](https://play.google.com/store/apps/details?id=com.leadaxe.lxbox)、
    [F-Droid](https://f-droid.org/zh_Hans/packages/com.leadaxe.lxbox/) 或
-   [GitHub Releases](https://github.com/Leadaxe/LxBox/releases/latest) 安装。不需要 root。
+   [GitHub Releases](https://github.com/moseszz007/Kordon/releases/latest) 安装。不需要 root。
 2. 添加服务器：粘贴订阅链接，或者点**获取 WARP**。应用会注册 Cloudflare WARP 账号，并在设备上生成
    WireGuard 或 MASQUE 密钥，私钥不会离开手机。
 
@@ -84,4 +86,4 @@
 
 ## 许可证
 
-L×Box 采用 [GNU General Public License v3.0](LICENSE) 许可证。
+Kordon 采用 [GNU General Public License v3.0](LICENSE) 许可证。
