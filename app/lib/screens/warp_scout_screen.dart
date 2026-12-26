@@ -7,7 +7,7 @@ import '../controllers/home_controller.dart';
 import '../controllers/subscription_controller.dart';
 import '../services/l10n/locale_controller.dart';
 import '../services/subscription/auto_updater.dart';
-import '../vpn/box_vpn_client.dart';
+import '../services/warpscout_service.dart';
 import 'subscriptions_screen.dart';
 
 /// Curated list of Russian domains for the MASQUE H2 SNI checker. Kept short:
@@ -50,7 +50,7 @@ class WarpScoutScreen extends StatefulWidget {
 }
 
 class _WarpScoutScreenState extends State<WarpScoutScreen> {
-  final _vpn = BoxVpnClient();
+  final _vpn = WarpScoutService();
   final Set<String> _selectedSnis = Set<String>.from(_sniDomains);
   Timer? _timer;
   Map<String, dynamic> _status = const {};
@@ -73,7 +73,7 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
 
   Future<void> _refresh() async {
     try {
-      final raw = await _vpn.warpscoutStatus();
+      final raw = await _vpn.status();
       if (raw == null || raw.isEmpty || !mounted) return;
       final m = jsonDecode(raw) as Map<String, dynamic>;
       setState(() => _status = m);
@@ -90,8 +90,8 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
     setState(() => _starting = true);
     try {
       final raw = _sniMode
-          ? await _vpn.warpscoutStartSni(_selectedSnis.join(','))
-          : await _vpn.warpscoutStart();
+          ? await _vpn.startSni(_selectedSnis.join(','))
+          : await _vpn.start();
       if (raw != null && raw.isNotEmpty && mounted) {
         setState(() => _status = jsonDecode(raw) as Map<String, dynamic>);
       }
@@ -101,7 +101,7 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
 
   Future<void> _stop() async {
     try {
-      await _vpn.warpscoutStop();
+      await _vpn.stop();
     } catch (_) {}
     await _refresh();
   }
@@ -120,7 +120,7 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
     if (ip.isEmpty || port.isEmpty || _adding != null) return;
     setState(() => _adding = name);
     try {
-      final raw = await _vpn.warpscoutConfig(ip, port);
+      final raw = await _vpn.config(ip, port);
       final res = raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
       if (!mounted) return;
       if (res == null || res['ok'] != true) {
