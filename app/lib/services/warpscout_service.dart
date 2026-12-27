@@ -7,9 +7,11 @@ class WarpScoutService {
   final _client = BoxVpnClient();
 
   Future<String?> status() => _client.warpscoutStatus();
-  Future<String?> start() => _client.warpscoutStart();
-  Future<String?> startSni(String snis) => _client.warpscoutStartSni(snis);
+  Future<String?> start({String? options}) =>
+      _client.warpscoutStart(options: options);
+  Future<String?> startSni(String snis, {String? options}) =>
+      _client.warpscoutStartSni(snis, options: options);
   Future<String?> stop() => _client.warpscoutStop();
-  Future<String?> config(String ip, String port) =>
-      _client.warpscoutConfig(ip, port);
+  Future<String?> config(String ip, String port, {String? options}) =>
+      _client.warpscoutConfig(ip, port, options: options);
 }

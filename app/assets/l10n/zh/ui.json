@@ -9337,9 +9337,6 @@
   "Ready to scan": {
     "value": "可以开始扫描"
   },
-  "Scan WARP endpoints": {
-    "value": "扫描 WARP 端点"
-  },
   "No results yet. Run a scan.": {
     "value": "暂无结果。请开始扫描。"
   },
@@ -9364,10 +9361,79 @@
   "Russian SNI domains": {
     "value": "俄语 SNI 域名"
   },
-  "Check SNI": {
-    "value": "检查 SNI"
-  },
   "SNI results": {
     "value": "SNI 结果"
+  },
+  "0 means auto": {
+    "value": "0 表示自动"
+  },
+  "AWG": {
+    "value": "AWG"
+  },
+  "AWG 3.1": {
+    "value": "AWG 3.1"
+  },
+  "Added to servers": {
+    "value": "已添加到服务器"
+  },
+  "Auto I1": {
+    "value": "自动 I1"
+  },
+  "Best": {
+    "value": "最佳"
+  },
+  "Copy config": {
+    "value": "复制配置"
+  },
+  "Durable": {
+    "value": "稳定"
+  },
+  "IPv6": {
+    "value": "IPv6"
+  },
+  "MASQUE H2": {
+    "value": "MASQUE H2"
+  },
+  "MASQUE H3": {
+    "value": "MASQUE H3"
+  },
+  "QUIC": {
+    "value": "QUIC"
+  },
+  "Random": {
+    "value": "随机"
+  },
+  "Results": {
+    "value": "结果"
+  },
+  "SIP": {
+    "value": "SIP"
+  },
+  "STUN": {
+    "value": "STUN"
+  },
+  "Speed": {
+    "value": "速度"
+  },
+  "Speed test": {
+    "value": "测速"
+  },
+  "Standard": {
+    "value": "标准"
+  },
+  "Start scan": {
+    "value": "开始扫描"
+  },
+  "Torn down": {
+    "value": "已中断"
+  },
+  "Tunnels": {
+    "value": "隧道"
+  },
+  "Use SNI": {
+    "value": "使用 SNI"
+  },
+  "WG": {
+    "value": "WG"
   }
 }

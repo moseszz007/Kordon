@@ -2,14 +2,17 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../controllers/home_controller.dart';
 import '../controllers/subscription_controller.dart';
+import '../models/server_list.dart';
 import '../services/l10n/locale_controller.dart';
 import '../services/subscription/auto_updater.dart';
 import '../services/warpscout_service.dart';
 import '../widgets/safe_bottom.dart';
-import 'subscriptions_screen.dart';
+import 'chain_edit/chain_edit_flow.dart';
 
 /// Curated list of Russian domains for the MASQUE H2 SNI checker. Kept short:
 /// popular domains that are usually present in operator whitelists.
@@ -32,8 +35,12 @@ const List<String> _sniDomains = [
   'dzen.ru',
 ];
 
+const _formKey = 'warpscout.form.v1';
+const _resultKey = 'warpscout.result.v1';
+
 /// Embedded WarpScout scanner: runs the bundled vernette/warpscout CLI and
-/// lets the user add any working WARP endpoint to LxBox servers directly.
+/// exposes endpoint details, MASQUE/SNI checks, config export and direct add
+/// to Kordon servers.
 class WarpScoutScreen extends StatefulWidget {
   const WarpScoutScreen({
     super.key,
@@ -53,46 +60,233 @@ class WarpScoutScreen extends StatefulWidget {
 class _WarpScoutScreenState extends State<WarpScoutScreen> {
   final _vpn = WarpScoutService();
   final Set<String> _selectedSnis = Set<String>.from(_sniDomains);
+  final _port = TextEditingController();
+  final _timeout = TextEditingController(text: '2');
+  final _jobs = TextEditingController(text: '10');
+  final _tunnelPings = TextEditingController(text: '10');
+  final _pingTarget = TextEditingController();
+  final _customTarget = TextEditingController();
+  final _includeNodes = TextEditingController();
+  final _excludeNodes = TextEditingController();
+  final _includeCountries = TextEditingController();
+  final _excludeCountries = TextEditingController();
+  final _mtu = TextEditingController();
+  final _dns = TextEditingController();
+  final _through = TextEditingController();
+  final _awgJc = TextEditingController();
+  final _awgJmin = TextEditingController();
+  final _awgJmax = TextEditingController();
+  final _awgI1 = TextEditingController();
+  final _masqueSni = TextEditingController();
+  final _masqueAttempts = TextEditingController(text: '3');
+
   Timer? _timer;
   Map<String, dynamic> _status = const {};
   bool _starting = false;
   bool _sniMode = false;
   String? _adding;
+  String _preset = 'standard';
+  String _protocol = 'awg31';
+  bool _ipv6 = false;
+  bool _speedTest = false;
+  bool _awgAutoI1 = false;
+  String _innerProto = 'wg';
+  String _sweepPorts = '';
+  String _bestBy = 'ping';
+  String _awgGenI1 = 'quic';
+
+  List<TextEditingController> get _controllers => [
+        _port,
+        _timeout,
+        _jobs,
+        _tunnelPings,
+        _pingTarget,
+        _customTarget,
+        _includeNodes,
+        _excludeNodes,
+        _includeCountries,
+        _excludeCountries,
+        _mtu,
+        _dns,
+        _through,
+        _awgJc,
+        _awgJmin,
+        _awgJmax,
+        _awgI1,
+        _masqueSni,
+        _masqueAttempts,
+      ];
 
   @override
   void initState() {
     super.initState();
-    unawaited(_refresh());
-    _timer = Timer.periodic(const Duration(seconds: 1), (_) => unawaited(_refresh()));
+    unawaited(_init());
+  }
+
+  Future<void> _init() async {
+    await _loadSaved();
+    if (!mounted) return;
+    await _refresh();
+    _timer = Timer.periodic(
+        const Duration(seconds: 1), (_) => unawaited(_refresh()));
   }
 
   @override
   void dispose() {
     _timer?.cancel();
+    for (final c in _controllers) {
+      c.dispose();
+    }
     super.dispose();
   }
+
+  Future<void> _loadSaved() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final formRaw = prefs.getString(_formKey);
+      if (formRaw != null && formRaw.isNotEmpty) {
+        final m = jsonDecode(formRaw) as Map<String, dynamic>;
+        _preset = (m['preset'] ?? _preset).toString();
+        final p = (m['protocol'] ?? _protocol).toString();
+        _protocol = _protocols.any((e) => e.$1 == p) ? p : _protocol;
+        _ipv6 = m['ipv6'] == true;
+        _speedTest = m['speedTest'] == true;
+        _awgAutoI1 = m['awgAutoI1'] == true;
+        final ip = (m['innerProtocol'] ?? _innerProto).toString();
+        _innerProto = _innerProtos.contains(ip) ? ip : 'wg';
+        final sw = (m['sweepPorts'] ?? '').toString();
+        _sweepPorts = sw == 'open' || sw == 'all' ? sw : '';
+        final bb = (m['bestBy'] ?? 'ping').toString();
+        _bestBy = bb == 'speed' ? 'speed' : 'ping';
+        final gi = (m['awgGenI1'] ?? 'quic').toString();
+        _awgGenI1 = _i1Protos.contains(gi) ? gi : 'quic';
+        _port.text = (m['port'] ?? '').toString();
+        _timeout.text = (m['timeoutSec'] ?? '2').toString();
+        _jobs.text = (m['jobs'] ?? '10').toString();
+        _tunnelPings.text = (m['tunnelPingCount'] ?? '10').toString();
+        _pingTarget.text = (m['pingTarget'] ?? '').toString();
+        _customTarget.text = (m['customTarget'] ?? '').toString();
+        _includeNodes.text = (m['includeNodes'] ?? '').toString();
+        _excludeNodes.text = (m['excludeNodes'] ?? '').toString();
+        _includeCountries.text = (m['includeCountries'] ?? '').toString();
+        _excludeCountries.text = (m['excludeCountries'] ?? '').toString();
+        _mtu.text = (m['mtu'] ?? '').toString();
+        _dns.text = (m['dns'] ?? '').toString();
+        _through.text = (m['throughEndpoint'] ?? '').toString();
+        _awgJc.text = (m['awgJunkCount'] ?? '').toString();
+        _awgJmin.text = (m['awgJunkMin'] ?? '').toString();
+        _awgJmax.text = (m['awgJunkMax'] ?? '').toString();
+        _awgI1.text = (m['awgI1'] ?? '').toString();
+        _masqueSni.text = (m['masqueSni'] ?? '').toString();
+        _masqueAttempts.text = (m['masqueAttempts'] ?? '3').toString();
+        _sniMode = m['sniMode'] == true;
+        final snis = m['snis'];
+        if (snis is List && snis.isNotEmpty) {
+          _selectedSnis
+            ..clear()
+            ..addAll(snis.map((e) => e.toString()).where(_sniDomains.contains));
+        }
+      }
+      final savedResult = prefs.getString(_resultKey);
+      if (savedResult != null && savedResult.isNotEmpty) {
+        final r = jsonDecode(savedResult) as Map<String, dynamic>;
+        if (mounted) setState(() => _status = r);
+      }
+    } catch (_) {
+      // Saved state is best effort.
+    }
+  }
+
+  Future<void> _saveForm() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final m = _formMap();
+      m['preset'] = _preset;
+      m['sniMode'] = _sniMode;
+      m['snis'] = _selectedSnis.toList();
+      await prefs.setString(_formKey, jsonEncode(m));
+    } catch (_) {}
+  }
+
+  Future<void> _saveResult(Map<String, dynamic> status) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_resultKey, jsonEncode(status));
+    } catch (_) {}
+  }
+
+  Map<String, dynamic> _formMap({String? protocol, String? masqueSni}) {
+    final proto = protocol ?? _protocol;
+    var pings = int.tryParse(_tunnelPings.text.trim()) ?? 0;
+    if (_pingTarget.text.trim().isNotEmpty && pings <= 0) pings = 10;
+    return {
+      'protocol': proto,
+      'ipv6': _ipv6,
+      'port': int.tryParse(_port.text.trim()) ?? 0,
+      'timeoutSec': int.tryParse(_timeout.text.trim()) ?? 2,
+      'jobs': int.tryParse(_jobs.text.trim()) ?? 10,
+      'samplePerSubnet': _preset == 'full' ? 0 : 5,
+      'full': _preset == 'full',
+      'customTarget': _customTarget.text.trim(),
+      'tunnelPingCount': pings,
+      'pingTarget': _pingTarget.text.trim(),
+      'speedTest': _speedTest || _bestBy == 'speed',
+      'bestBy': _bestBy,
+      'sweepPorts': _sweepPorts,
+      'throughEndpoint': _through.text.trim(),
+      'innerProtocol': _innerProto,
+      'includeNodes': _includeNodes.text.trim(),
+      'excludeNodes': _excludeNodes.text.trim(),
+      'includeCountries': _includeCountries.text.trim(),
+      'excludeCountries': _excludeCountries.text.trim(),
+      'awgJunkCount': int.tryParse(_awgJc.text.trim()) ?? 0,
+      'awgJunkMin': int.tryParse(_awgJmin.text.trim()) ?? 0,
+      'awgJunkMax': int.tryParse(_awgJmax.text.trim()) ?? 0,
+      'awgI1': _awgI1.text.trim(),
+      'awgAutoI1': _awgAutoI1,
+      'awgGenI1': _awgGenI1,
+      'masqueSni': masqueSni ?? _masqueSni.text.trim(),
+      'masqueAttempts': int.tryParse(_masqueAttempts.text.trim()) ?? 3,
+      'mtu': int.tryParse(_mtu.text.trim()) ?? 0,
+      'dns': _dns.text.trim(),
+    };
+  }
+
+  String _optionsJson({String? protocol, String? masqueSni}) =>
+      jsonEncode(_formMap(protocol: protocol, masqueSni: masqueSni));
 
   Future<void> _refresh() async {
     try {
       final raw = await _vpn.status();
       if (raw == null || raw.isEmpty || !mounted) return;
       final m = jsonDecode(raw) as Map<String, dynamic>;
+      final active = m['state'] != 'idle' || m['has_result'] == true;
+      final keepSaved = !active && _status['has_result'] == true;
+      if (keepSaved) return;
       setState(() => _status = m);
+      if (m['has_result'] == true && m['state'] == 'done') {
+        unawaited(_saveResult(m));
+      }
     } catch (_) {}
   }
 
   Future<void> _start() async {
     if (_starting) return;
+    final state = (_status['state'] ?? 'idle').toString();
+    if (state == 'scanning' || state == 'starting' || state == 'registering') {
+      return;
+    }
     if (_sniMode && _selectedSnis.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(getLocalText.s("Select at least one SNI"))));
+      _toast(getLocalText.s("Select at least one SNI"));
       return;
     }
     setState(() => _starting = true);
+    await _saveForm();
     try {
       final raw = _sniMode
-          ? await _vpn.startSni(_selectedSnis.join(','))
-          : await _vpn.start();
+          ? await _vpn.startSni(_selectedSnis.join(','),
+              options: _optionsJson(protocol: 'masque-h2'))
+          : await _vpn.start(options: _optionsJson());
       if (raw != null && raw.isNotEmpty && mounted) {
         setState(() => _status = jsonDecode(raw) as Map<String, dynamic>);
       }
@@ -107,50 +301,66 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
     await _refresh();
   }
 
-  Future<void> _add(Map<String, dynamic> ep) async {
-    final name = (ep['endpoint'] ?? '').toString();
-    if (name.isEmpty || _adding != null) return;
-    await _addEndpoint(
-      (ep['ip'] ?? '').toString(),
-      (ep['port'] ?? '').toString(),
-      name,
-    );
+  void _toast(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(text)));
   }
 
-  Future<void> _addEndpoint(String ip, String port, String name) async {
+  Future<void> _addEndpoint(String ip, String port, String label,
+      {String? protocol, String? masqueSni}) async {
     if (ip.isEmpty || port.isEmpty || _adding != null) return;
-    setState(() => _adding = name);
+    setState(() => _adding = label);
     try {
-      final raw = await _vpn.config(ip, port);
+      final raw = await _vpn.config(ip, port,
+          options: _optionsJson(protocol: protocol, masqueSni: masqueSni));
       final res = raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
       if (!mounted) return;
       if (res == null || res['ok'] != true) {
         final fallbackErr = getLocalText.s("WarpScout config failed");
-        final err = res == null
-            ? fallbackErr
-            : (res['error'] ?? fallbackErr).toString();
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(err)));
+        final err = res == null ? fallbackErr : (res['error'] ?? fallbackErr).toString();
+        _toast(err);
         return;
       }
-      final cfg = (res['config'] ?? '').toString();
-      final b64 = base64Url.encode(utf8.encode(cfg.trim())).replaceAll('=', '');
-      final link = 'lxbox://node/$b64';
-      await Navigator.of(context).push(MaterialPageRoute<void>(
-        builder: (_) => SubscriptionsScreen(
-          subController: widget.subController,
-          homeController: widget.homeController,
-          autoUpdater: widget.autoUpdater,
-          link: link,
-        ),
-      ));
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.toString())));
+      final cfg = (res['config'] ?? '').toString().trim();
+      if (cfg.isEmpty) {
+        _toast(getLocalText.s("WarpScout config failed"));
+        return;
       }
+      await widget.subController.addFromInput(cfg, origin: UserSource.paste);
+      final addErr = widget.subController.lastError;
+      if (addErr != null) {
+        _toast(addErr.render());
+        return;
+      }
+      await regenerateSourcesConfig(widget.subController, widget.homeController);
+      if (!mounted) return;
+      _toast(getLocalText.s("Added to servers"));
+    } catch (e) {
+      if (mounted) _toast(e.toString());
     } finally {
       if (mounted) setState(() => _adding = null);
+    }
+  }
+
+  Future<void> _copyConfig(String ip, String port,
+      {String? protocol, String? masqueSni}) async {
+    if (ip.isEmpty || port.isEmpty) return;
+    try {
+      final raw = await _vpn.config(ip, port,
+          options: _optionsJson(protocol: protocol, masqueSni: masqueSni));
+      final res = raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
+      final cfg = (res?['config'] ?? '').toString().trim();
+      if (res == null || res['ok'] != true || cfg.isEmpty) {
+        final fallbackErr = getLocalText.s("WarpScout config failed");
+        final err = res == null ? fallbackErr : (res['error'] ?? fallbackErr).toString();
+        _toast(err);
+        return;
+      }
+      await Clipboard.setData(ClipboardData(text: cfg));
+      _toast(getLocalText.s("Config copied"));
+    } catch (e) {
+      _toast(e.toString());
     }
   }
 
@@ -164,17 +374,559 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
         _ => getLocalText.s("Ready to scan"),
       };
 
-  @override
-  Widget build(BuildContext context) {
+  String _protocolLabel(String id) => switch (id) {
+        'wg' => getLocalText.s("WG"),
+        'awg' => getLocalText.s("AWG"),
+        'awg31' => getLocalText.s("AWG 3.1"),
+        'masque' => getLocalText.s("MASQUE H3"),
+        'masque-h2' => getLocalText.s("MASQUE H2"),
+        _ => id,
+      };
+
+  String _presetLabel(String id) => switch (id) {
+        'durable' => getLocalText.s("Durable"),
+        'full' => getLocalText.s("Full"),
+        _ => getLocalText.s("Standard"),
+      };
+
+  String _phaseLabel(String p) => switch (p) {
+        'ports' => getLocalText.s("Ports"),
+        'tunnels' => getLocalText.s("Tunnels"),
+        'speed' => getLocalText.s("Speed test"),
+        _ => p,
+      };
+
+  String _numText(Object? v, String unit) {
+    if (v == null) return '';
+    if (v is num) {
+      final s = v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1);
+      return '$s $unit';
+    }
+    return '${v.toString()} $unit';
+  }
+
+  String _joinParts(Iterable<Object?> parts) =>
+      parts.map((e) => e?.toString().trim() ?? '').where((e) => e.isNotEmpty).join(' · ');
+
+  Widget _sectionTitle(String key) => Padding(
+        padding: const EdgeInsets.only(top: 4, bottom: 6),
+        child: Text(getLocalText.s(key),
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary)),
+      );
+
+  Widget _field(String labelKey, TextEditingController controller,
+      {bool numeric = false, String? hint}) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: TextField(
+        controller: controller,
+        keyboardType: numeric
+            ? const TextInputType.numberWithOptions(signed: false)
+            : TextInputType.text,
+        decoration: InputDecoration(
+          labelText: getLocalText.s(labelKey),
+          hintText: hint,
+          isDense: true,
+          border: const OutlineInputBorder(),
+        ),
+      ),
+    );
+  }
+
+  Widget _choiceWrap(
+      List<(String, String)> options, String selected, ValueChanged<String> onPick) {
+    return Wrap(
+      spacing: 6,
+      runSpacing: 4,
+      children: [
+        for (final (id, label) in options)
+          ChoiceChip(
+            label: Text(label),
+            selected: selected == id,
+            onSelected: (v) {
+              if (v) {
+                setState(() => onPick(id));
+              }
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _infoRow(String labelKey, String value) {
+    final label = getLocalText.s(labelKey);
+    final shown = value.trim().isEmpty ? '—' : value;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 2),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 4,
+            child: Text(label,
+                style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant)),
+          ),
+          Expanded(
+            flex: 5,
+            child: Text(shown,
+                textAlign: TextAlign.end,
+                style: Theme.of(context).textTheme.bodyMedium),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _endpointCard(Map<String, dynamic> raw) {
+    final endpoint = (raw['endpoint'] ?? '').toString();
+    final ip = (raw['ip'] ?? '').toString();
+    final port = (raw['port'] ?? '').toString();
+    final node = _joinParts([
+      raw['node'],
+      raw['node_country'],
+      raw['node_city'],
+    ]);
+    final seen = (raw['seen_as'] ?? '').toString();
+    final ping = _numText(raw['ping_ms'], 'ms');
+    final tunPing = _numText(raw['tun_ping_ms'], 'ms');
+    final loss = _numText(raw['loss_pct'], '%');
+    final speed = _numText(raw['speed_mbps'], 'Mbps');
+    final isBest = endpoint.isNotEmpty && endpoint == (_status['best'] ?? '').toString();
+    final torn = raw['torn'] == true;
+    final bestLabel = getLocalText.s("Best");
+    final tornLabel = getLocalText.s("Torn down");
+    final showEndpoint = ip.isEmpty ? endpoint : ip;
+    final title = endpoint.isNotEmpty ? endpoint : '$ip:$port';
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(title,
+                      style: Theme.of(context)
+                          .textTheme
+                          .titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w600)),
+                ),
+                if (isBest)
+                  Chip(
+                    visualDensity: VisualDensity.compact,
+                    label: Text(bestLabel),
+                  ),
+                if (torn)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 4),
+                    child: Chip(
+                      visualDensity: VisualDensity.compact,
+                      label: Text(tornLabel),
+                    ),
+                  ),
+              ],
+            ),
+            const Divider(height: 12),
+            _infoRow("Address", showEndpoint),
+            _infoRow("Port", port),
+            _infoRow("Node", node),
+            _infoRow("Seen as", seen),
+            _infoRow("Endpoint ping", ping),
+            _infoRow("Tunnel ping", tunPing),
+            _infoRow("Loss", loss),
+            _infoRow("Speed", speed),
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: FilledButton(
+                    onPressed: _adding == null && !_running && ip.isNotEmpty && port.isNotEmpty
+                        ? () => _addEndpoint(ip, port, title, protocol: _protocol)
+                        : null,
+                    child: _adding == endpoint
+                        ? const SizedBox(
+                            width: 18,
+                            height: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : Text(getLocalText.s("Add to servers")),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton(
+                  onPressed: _adding == null && !_running && ip.isNotEmpty && port.isNotEmpty
+                      ? () => _copyConfig(ip, port, protocol: _protocol)
+                      : null,
+                  child: Text(getLocalText.s("Copy config")),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScanForm() {
+    final isMasque = _protocol.startsWith('masque');
+    final isAwg = _protocol == 'awg' || _protocol == 'awg31';
+    final protocolOptions = _protocols
+        .map((e) => (e.$1, _protocolLabel(e.$1)))
+        .toList(growable: false);
+    final presetOptions = _presets
+        .map((id) => (id, _presetLabel(id)))
+        .toList(growable: false);
+    final sweepOptions = [
+      ('', getLocalText.s("Off")),
+      ('open', getLocalText.s("Open")),
+      ('all', getLocalText.s("All")),
+    ];
+    final bestOptions = [
+      ('ping', getLocalText.s("Ping")),
+      ('speed', getLocalText.s("Speed")),
+    ];
+    final innerOptions =
+        _innerProtos.map((id) => (id, _protocolLabel(id))).toList(growable: false);
+    final i1Options =
+        _i1Protos.map((id) => (id, _i1Label(id))).toList(growable: false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _sectionTitle("Scan type"),
+        _choiceWrap(presetOptions, _preset, (v) => _preset = v),
+        const SizedBox(height: 10),
+        _sectionTitle("Protocol"),
+        _choiceWrap(protocolOptions, _protocol, (v) => _protocol = v),
+        const SizedBox(height: 10),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          title: Text(getLocalText.s("IPv6")),
+          value: _ipv6,
+          onChanged: (v) => setState(() => _ipv6 = v),
+        ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          dense: true,
+          title: Text(getLocalText.s("Speed test")),
+          value: _speedTest || _bestBy == 'speed',
+          onChanged: (v) => setState(() => _speedTest = v),
+        ),
+        const SizedBox(height: 4),
+        ExpansionTile(
+          tilePadding: EdgeInsets.zero,
+          childrenPadding: const EdgeInsets.only(bottom: 8),
+          title: Text(getLocalText.s("Advanced")),
+          initiallyExpanded: false,
+          children: [
+            _sectionTitle("Ports"),
+            _field("Port", _port, numeric: true, hint: getLocalText.s("0 means auto")),
+            _choiceWrap(sweepOptions, _sweepPorts, (v) => _sweepPorts = v),
+            const SizedBox(height: 10),
+            _sectionTitle("Scan settings"),
+            Row(
+              children: [
+                Expanded(child: _field("Timeout", _timeout, numeric: true)),
+                const SizedBox(width: 8),
+                Expanded(child: _field("Jobs", _jobs, numeric: true)),
+              ],
+            ),
+            Row(
+              children: [
+                Expanded(child: _field("Tunnel pings", _tunnelPings, numeric: true)),
+                const SizedBox(width: 8),
+                Expanded(child: _field("Ping target", _pingTarget)),
+              ],
+            ),
+            _sectionTitle("Best endpoint by"),
+            _choiceWrap(bestOptions, _bestBy, (v) => _bestBy = v),
+            const SizedBox(height: 10),
+            _field("Custom target", _customTarget),
+            const SizedBox(height: 6),
+            _sectionTitle("Filters"),
+            _field("Include nodes", _includeNodes),
+            _field("Exclude nodes", _excludeNodes),
+            _field("Include countries", _includeCountries),
+            _field("Exclude countries", _excludeCountries),
+            const SizedBox(height: 6),
+            _sectionTitle("Config"),
+            Row(
+              children: [
+                Expanded(child: _field("MTU", _mtu, numeric: true)),
+                const SizedBox(width: 8),
+                Expanded(child: _field("DNS", _dns)),
+              ],
+            ),
+            const SizedBox(height: 6),
+            _sectionTitle("WARP in WARP"),
+            _field("Through endpoint", _through),
+            _choiceWrap(innerOptions, _innerProto, (v) => _innerProto = v),
+            if (isAwg) ...[
+              const SizedBox(height: 10),
+              _sectionTitle("AWG parameters"),
+              Row(
+                children: [
+                  Expanded(child: _field("Junk count", _awgJc, numeric: true)),
+                  const SizedBox(width: 8),
+                  Expanded(child: _field("Junk min", _awgJmin, numeric: true)),
+                  const SizedBox(width: 8),
+                  Expanded(child: _field("Junk max", _awgJmax, numeric: true)),
+                ],
+              ),
+              _field("I1", _awgI1),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(getLocalText.s("Auto I1")),
+                value: _awgAutoI1,
+                onChanged: (v) => setState(() => _awgAutoI1 = v),
+              ),
+              if (_awgAutoI1) _choiceWrap(i1Options, _awgGenI1, (v) => _awgGenI1 = v),
+            ],
+            if (isMasque) ...[
+              const SizedBox(height: 10),
+              _sectionTitle("MASQUE"),
+              _field("MASQUE SNI", _masqueSni),
+              _field("MASQUE attempts", _masqueAttempts, numeric: true),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSniForm() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(getLocalText.s("Russian SNI domains"),
+            style: Theme.of(context).textTheme.labelLarge),
+        const SizedBox(height: 4),
+        Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          children: [
+            for (final d in _sniDomains)
+              FilterChip(
+                label: Text(d),
+                selected: _selectedSnis.contains(d),
+                onSelected: _running
+                    ? null
+                    : (v) => setState(() {
+                          if (v) {
+                            _selectedSnis.add(d);
+                          } else {
+                            _selectedSnis.remove(d);
+                          }
+                        }),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSniResults() {
+    final results =
+        (_status['sni_results'] as List?)?.cast<dynamic>() ?? const [];
+    if (results.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 12),
+        Text(getLocalText.s("SNI results"),
+            style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 4),
+        for (final raw in results)
+          if (raw is Map)
+            Builder(builder: (context) {
+              final m = raw.cast<String, dynamic>();
+              final sni = (m['sni'] ?? '').toString();
+              final working = m['working'];
+              final total = m['total'];
+              final best = (m['best'] ?? '').toString();
+              final ip = (m['best_ip'] ?? '').toString();
+              final port = (m['best_port'] ?? '').toString();
+              final node = _joinParts([m['node'], m['node_country']]);
+              final ping = _numText(m['ping_ms'], 'ms');
+              final tunPing = _numText(m['tun_ping_ms'], 'ms');
+              final loss = _numText(m['loss_pct'], '%');
+              final ok = m['ok'] == true;
+              final err = (m['error'] ?? '').toString();
+              final subtitle = [
+                '$working / $total',
+                if (best.isNotEmpty) best,
+                if (node.isNotEmpty) node,
+                if (ping.isNotEmpty) ping,
+                if (tunPing.isNotEmpty) tunPing,
+                if (loss.isNotEmpty) loss,
+              ].join('  •  ');
+              return Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(sni,
+                                style: Theme.of(context)
+                                    .textTheme
+                                    .titleSmall
+                                    ?.copyWith(fontWeight: FontWeight.w600)),
+                          ),
+                          Icon(ok ? Icons.check_circle : Icons.cancel,
+                              color: ok ? Colors.green : Colors.red),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Text(subtitle, style: Theme.of(context).textTheme.bodySmall),
+                      if (err.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Text(err,
+                              style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error)),
+                        ),
+                      if (ok && ip.isNotEmpty && port.isNotEmpty) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: FilledButton(
+                                onPressed: _adding == null && !_running
+                                    ? () => _addEndpoint(
+                                        ip, port, sni,
+                                        protocol: 'masque-h2', masqueSni: sni)
+                                    : null,
+                                child: _adding == sni
+                                    ? const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(strokeWidth: 2),
+                                      )
+                                    : Text(getLocalText.s("Add to servers")),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            OutlinedButton(
+                              onPressed: _running
+                                  ? null
+                                  : () {
+                                      _masqueSni.text = sni;
+                                      _protocol = 'masque-h2';
+                                      _sniMode = false;
+                                      unawaited(_saveForm());
+                                      setState(() {});
+                                    },
+                              child: Text(getLocalText.s("Use SNI")),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              );
+            }),
+      ],
+    );
+  }
+
+  bool get _running {
+    final state = (_status['state'] ?? 'idle').toString();
+    return _starting ||
+        state == 'scanning' ||
+        state == 'starting' ||
+        state == 'registering';
+  }
+
+  Widget _buildStatus() {
     final state = (_status['state'] ?? 'idle').toString();
     final error = (_status['error'] ?? '').toString();
     final phase = (_status['phase'] ?? '').toString();
     final currentSni = (_status['current_sni'] ?? '').toString();
     final done = (_status['done'] as num?)?.toInt() ?? 0;
     final total = (_status['total'] as num?)?.toInt() ?? 0;
-    final endpoints = (_status['endpoints'] as List?)?.cast<dynamic>() ?? const [];
-    final sniResults = (_status['sni_results'] as List?)?.cast<dynamic>() ?? const [];
-    final running = state == 'scanning' || state == 'starting' || state == 'registering';
+    final running = _running;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(_stateLabel(state), style: Theme.of(context).textTheme.titleMedium),
+        if (running) ...[
+          const SizedBox(height: 6),
+          LinearProgressIndicator(value: total > 0 ? done / total : null),
+          const SizedBox(height: 4),
+          Text([
+            _phaseLabel(phase),
+            if (currentSni.isNotEmpty) currentSni,
+            if (total > 0) '$done / $total',
+          ].where((e) => e.isNotEmpty).join('  ')),
+        ],
+        if (error.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          Text(error,
+              style: TextStyle(color: Theme.of(context).colorScheme.error)),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildSummary() {
+    final working = (_status['working_count'] as num?)?.toInt() ??
+        ((_status['endpoints'] as List?)?.length ?? 0);
+    final total = (_status['total_count'] as num?)?.toInt() ?? 0;
+    final best = (_status['best'] ?? '').toString();
+    final protoId = (_status['proto'] ?? '').toString();
+    if (working == 0 && total == 0 && best.isEmpty) return const SizedBox.shrink();
+    final parts = [
+      if (protoId.isNotEmpty) _protocolLabel(protoId),
+      if (total > 0) '$working / $total',
+      if (best.isNotEmpty) best,
+    ];
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.all(10),
+          child: Text(parts.join('  •  '),
+              style: Theme.of(context).textTheme.bodyMedium),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildScanResults() {
+    final endpoints =
+        (_status['endpoints'] as List?)?.cast<dynamic>() ?? const [];
+    if (endpoints.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(getLocalText.s("No results yet. Run a scan.")),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const SizedBox(height: 12),
+        Text(getLocalText.s("Results"),
+            style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: 4),
+        for (final raw in endpoints)
+          if (raw is Map) _endpointCard(raw.cast<String, dynamic>()),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final running = _running;
     return Scaffold(
       appBar: AppBar(title: Text(getLocalText.s("WarpScout"))),
       body: ListView(
@@ -186,64 +938,35 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
               ChoiceChip(
                 label: Text(getLocalText.s("WARP scan")),
                 selected: !_sniMode,
-                onSelected: running ? null : (_) => setState(() => _sniMode = false),
+                onSelected:
+                    running ? null : (_) => setState(() => _sniMode = false),
               ),
               ChoiceChip(
                 label: Text(getLocalText.s("MASQUE H2 SNI check")),
                 selected: _sniMode,
-                onSelected: running ? null : (_) => setState(() => _sniMode = true),
+                onSelected:
+                    running ? null : (_) => setState(() => _sniMode = true),
               ),
             ],
           ),
           const SizedBox(height: 10),
-          Text(_stateLabel(state), style: Theme.of(context).textTheme.titleMedium),
-          if (running) ...[
-            const SizedBox(height: 8),
-            LinearProgressIndicator(value: total > 0 ? done / total : null),
-            const SizedBox(height: 4),
-            Text([phase, if (currentSni.isNotEmpty) currentSni, '$done / $total']
-                .where((e) => e.isNotEmpty)
-                .join('  ')),
-          ],
-          if (error.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(error, style: TextStyle(color: Theme.of(context).colorScheme.error)),
-          ],
-          if (_sniMode) ...[
-            const SizedBox(height: 10),
-            Text(getLocalText.s("Russian SNI domains"),
-                style: Theme.of(context).textTheme.labelLarge),
-            const SizedBox(height: 4),
-            Wrap(
-              spacing: 6,
-              runSpacing: 4,
-              children: [
-                for (final d in _sniDomains)
-                  FilterChip(
-                    label: Text(d),
-                    selected: _selectedSnis.contains(d),
-                    onSelected: running
-                        ? null
-                        : (v) => setState(() {
-                              if (v) {
-                                _selectedSnis.add(d);
-                              } else {
-                                _selectedSnis.remove(d);
-                              }
-                            }),
-                  ),
-              ],
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+              child: _sniMode ? _buildSniForm() : _buildScanForm(),
             ),
-          ],
+          ),
+          const SizedBox(height: 10),
+          _buildStatus(),
           const SizedBox(height: 10),
           Row(
             children: [
-              FilledButton.icon(
-                onPressed: _starting || running ? null : _start,
-                icon: const Icon(Icons.search),
-                label: Text(_sniMode
-                    ? getLocalText.s("Check SNI")
-                    : getLocalText.s("Scan WARP endpoints")),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: _starting || running ? null : _start,
+                  icon: const Icon(Icons.search),
+                  label: Text(getLocalText.s("Start scan")),
+                ),
               ),
               const SizedBox(width: 8),
               OutlinedButton.icon(
@@ -253,58 +976,29 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
               ),
             ],
           ),
-          const SizedBox(height: 12),
-          if (_sniMode && sniResults.isNotEmpty) ...[
-            Text(getLocalText.s("SNI results"),
-                style: Theme.of(context).textTheme.titleMedium),
-            for (final raw in sniResults)
-              if (raw is Map)
-                Card(
-                  child: ListTile(
-                    title: Text((raw['sni'] ?? '').toString()),
-                    subtitle: Text(
-                        '${raw['working'] ?? 0} / ${raw['total'] ?? 0}  •  ${raw['best'] ?? ''}'),
-                    trailing: (raw['ok'] == true)
-                        ? const Icon(Icons.check_circle, color: Colors.green)
-                        : const Icon(Icons.cancel, color: Colors.red),
-                  ),
-                ),
-          ],
-          if (!_sniMode && endpoints.isNotEmpty) ...[
-            for (final raw in endpoints)
-              if (raw is Map)
-                Card(
-                  child: ListTile(
-                    title: Text((raw['endpoint'] ?? '').toString()),
-                    subtitle: Text([
-                      if ((raw['node'] ?? '').toString().isNotEmpty)
-                        (raw['node'] ?? '').toString(),
-                      if (raw['ping_ms'] != null) '${raw['ping_ms']} ms',
-                      if (raw['tun_ping_ms'] != null) 'tun ${raw['tun_ping_ms']} ms',
-                      if (raw['loss_pct'] != null) 'loss ${raw['loss_pct']}%',
-                    ].join('  ')),
-                    trailing: _adding == raw['endpoint']?.toString()
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : FilledButton(
-                            onPressed: _adding == null
-                                ? () => _add(raw.cast<String, dynamic>())
-                                : null,
-                            child: Text(getLocalText.s("Add to servers")),
-                          ),
-                  ),
-                ),
-          ],
-          if (!_sniMode && endpoints.isEmpty)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(getLocalText.s("No results yet. Run a scan.")),
-            ),
+          _buildSummary(),
+          if (_sniMode) _buildSniResults() else _buildScanResults(),
         ],
       ),
     );
   }
 }
+
+const List<(String, String)> _protocols = [
+  ('wg', 'WG'),
+  ('awg', 'AWG'),
+  ('awg31', 'AWG 3.1'),
+  ('masque', 'MASQUE H3'),
+  ('masque-h2', 'MASQUE H2'),
+];
+const List<String> _presets = ['standard', 'durable', 'full'];
+const List<String> _innerProtos = ['wg', 'awg', 'awg31'];
+const List<String> _i1Protos = ['quic', 'dns', 'sip', 'stun', 'random'];
+
+String _i1Label(String id) => switch (id) {
+      'quic' => getLocalText.s("QUIC"),
+      'dns' => getLocalText.s("DNS"),
+      'sip' => getLocalText.s("SIP"),
+      'stun' => getLocalText.s("STUN"),
+      _ => getLocalText.s("Random"),
+    };

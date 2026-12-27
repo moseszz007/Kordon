@@ -615,15 +615,20 @@ class BoxVpnClient {
         onTimeoutValue: null,
       );
 
-  Future<String?> warpscoutStart() => _invoke<String>(
+  Future<String?> warpscoutStart({String? options}) => _invoke<String>(
         _Methods.warpscoutStart,
+        args: options == null ? null : {'options': options},
         timeout: _Timeouts.settings,
         onTimeoutValue: null,
       );
 
-  Future<String?> warpscoutStartSni(String snis) => _invoke<String>(
+  Future<String?> warpscoutStartSni(String snis, {String? options}) =>
+      _invoke<String>(
         _Methods.warpscoutStartSni,
-        args: {'snis': snis},
+        args: {
+          'snis': snis,
+          'options': ?options,
+        },
         timeout: _Timeouts.settings,
         onTimeoutValue: null,
       );
@@ -634,10 +639,16 @@ class BoxVpnClient {
         onTimeoutValue: null,
       );
 
-  Future<String?> warpscoutConfig(String ip, String port) => _invoke<String>(
+  Future<String?> warpscoutConfig(String ip, String port,
+          {String? options}) =>
+      _invoke<String>(
         _Methods.warpscoutConfig,
-        args: {'ip': ip, 'port': port},
-        timeout: const Duration(seconds: 100),
+        args: {
+          'ip': ip,
+          'port': port,
+          'options': ?options,
+        },
+        timeout: const Duration(seconds: 140),
         onTimeoutValue: null,
       );
 

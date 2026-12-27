@@ -9694,9 +9694,6 @@
   "Ready to scan": {
     "value": "Готово к сканированию"
   },
-  "Scan WARP endpoints": {
-    "value": "Сканировать WARP-эндпоинты"
-  },
   "No results yet. Run a scan.": {
     "value": "Результатов пока нет. Запустите сканирование."
   },
@@ -9721,10 +9718,79 @@
   "Russian SNI domains": {
     "value": "Русские SNI-домены"
   },
-  "Check SNI": {
-    "value": "Проверить SNI"
-  },
   "SNI results": {
     "value": "Результаты SNI"
+  },
+  "0 means auto": {
+    "value": "0 — авто"
+  },
+  "AWG": {
+    "value": "AWG"
+  },
+  "AWG 3.1": {
+    "value": "AWG 3.1"
+  },
+  "Added to servers": {
+    "value": "Добавлено в серверы"
+  },
+  "Auto I1": {
+    "value": "Авто I1"
+  },
+  "Best": {
+    "value": "Лучший"
+  },
+  "Copy config": {
+    "value": "Копировать конфиг"
+  },
+  "Durable": {
+    "value": "Устойчивый"
+  },
+  "IPv6": {
+    "value": "IPv6"
+  },
+  "MASQUE H2": {
+    "value": "MASQUE H2"
+  },
+  "MASQUE H3": {
+    "value": "MASQUE H3"
+  },
+  "QUIC": {
+    "value": "QUIC"
+  },
+  "Random": {
+    "value": "Случайно"
+  },
+  "Results": {
+    "value": "Результаты"
+  },
+  "SIP": {
+    "value": "SIP"
+  },
+  "STUN": {
+    "value": "STUN"
+  },
+  "Speed": {
+    "value": "Скорость"
+  },
+  "Speed test": {
+    "value": "Проверка скорости"
+  },
+  "Standard": {
+    "value": "Стандартный"
+  },
+  "Start scan": {
+    "value": "Начать сканирование"
+  },
+  "Torn down": {
+    "value": "Оборван"
+  },
+  "Tunnels": {
+    "value": "Тоннели"
+  },
+  "Use SNI": {
+    "value": "Применить SNI"
+  },
+  "WG": {
+    "value": "WG"
   }
 }
