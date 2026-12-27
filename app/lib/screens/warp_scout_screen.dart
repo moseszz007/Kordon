@@ -408,14 +408,14 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
   String _joinParts(Iterable<Object?> parts) =>
       parts.map((e) => e?.toString().trim() ?? '').where((e) => e.isNotEmpty).join(' · ');
 
-  Widget _sectionTitle(String key) => Padding(
+  Widget _sectionTitle(String label) => Padding(
         padding: const EdgeInsets.only(top: 4, bottom: 6),
-        child: Text(getLocalText.s(key),
+        child: Text(label,
             style: Theme.of(context).textTheme.titleSmall?.copyWith(
                 color: Theme.of(context).colorScheme.primary)),
       );
 
-  Widget _field(String labelKey, TextEditingController controller,
+  Widget _field(String label, TextEditingController controller,
       {bool numeric = false, String? hint}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
@@ -425,7 +425,7 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
             ? const TextInputType.numberWithOptions(signed: false)
             : TextInputType.text,
         decoration: InputDecoration(
-          labelText: getLocalText.s(labelKey),
+          labelText: label,
           hintText: hint,
           isDense: true,
           border: const OutlineInputBorder(),
@@ -454,8 +454,7 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
     );
   }
 
-  Widget _infoRow(String labelKey, String value) {
-    final label = getLocalText.s(labelKey);
+  Widget _infoRow(String label, String value) {
     final shown = value.trim().isEmpty ? '—' : value;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 2),
@@ -531,14 +530,14 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
               ],
             ),
             const Divider(height: 12),
-            _infoRow("Address", showEndpoint),
-            _infoRow("Port", port),
-            _infoRow("Node", node),
-            _infoRow("Seen as", seen),
-            _infoRow("Endpoint ping", ping),
-            _infoRow("Tunnel ping", tunPing),
-            _infoRow("Loss", loss),
-            _infoRow("Speed", speed),
+            _infoRow(getLocalText.s("Address"), showEndpoint),
+            _infoRow(getLocalText.s("Port"), port),
+            _infoRow(getLocalText.s("Node"), node),
+            _infoRow(getLocalText.s("Seen as"), seen),
+            _infoRow(getLocalText.s("Endpoint ping"), ping),
+            _infoRow(getLocalText.s("Tunnel ping"), tunPing),
+            _infoRow(getLocalText.s("Loss"), loss),
+            _infoRow(getLocalText.s("Speed"), speed),
             const SizedBox(height: 6),
             Row(
               children: [
@@ -596,10 +595,10 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _sectionTitle("Scan type"),
+        _sectionTitle(getLocalText.s("Scan type")),
         _choiceWrap(presetOptions, _preset, (v) => _preset = v),
         const SizedBox(height: 10),
-        _sectionTitle("Protocol"),
+        _sectionTitle(getLocalText.s("Protocol")),
         _choiceWrap(protocolOptions, _protocol, (v) => _protocol = v),
         const SizedBox(height: 10),
         SwitchListTile(
@@ -623,61 +622,61 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
           title: Text(getLocalText.s("Advanced")),
           initiallyExpanded: false,
           children: [
-            _sectionTitle("Ports"),
-            _field("Port", _port, numeric: true, hint: getLocalText.s("0 means auto")),
+            _sectionTitle(getLocalText.s("Ports")),
+            _field(getLocalText.s("Port"), _port, numeric: true, hint: getLocalText.s("0 means auto")),
             _choiceWrap(sweepOptions, _sweepPorts, (v) => _sweepPorts = v),
             const SizedBox(height: 10),
-            _sectionTitle("Scan settings"),
+            _sectionTitle(getLocalText.s("Scan settings")),
             Row(
               children: [
-                Expanded(child: _field("Timeout", _timeout, numeric: true)),
+                Expanded(child: _field(getLocalText.s("Timeout"), _timeout, numeric: true)),
                 const SizedBox(width: 8),
-                Expanded(child: _field("Jobs", _jobs, numeric: true)),
+                Expanded(child: _field(getLocalText.s("Jobs"), _jobs, numeric: true)),
               ],
             ),
             Row(
               children: [
-                Expanded(child: _field("Tunnel pings", _tunnelPings, numeric: true)),
+                Expanded(child: _field(getLocalText.s("Tunnel pings"), _tunnelPings, numeric: true)),
                 const SizedBox(width: 8),
-                Expanded(child: _field("Ping target", _pingTarget)),
+                Expanded(child: _field(getLocalText.s("Ping target"), _pingTarget)),
               ],
             ),
-            _sectionTitle("Best endpoint by"),
+            _sectionTitle(getLocalText.s("Best endpoint by")),
             _choiceWrap(bestOptions, _bestBy, (v) => _bestBy = v),
             const SizedBox(height: 10),
-            _field("Custom target", _customTarget),
+            _field(getLocalText.s("Custom target"), _customTarget),
             const SizedBox(height: 6),
-            _sectionTitle("Filters"),
-            _field("Include nodes", _includeNodes),
-            _field("Exclude nodes", _excludeNodes),
-            _field("Include countries", _includeCountries),
-            _field("Exclude countries", _excludeCountries),
+            _sectionTitle(getLocalText.s("Filters")),
+            _field(getLocalText.s("Include nodes"), _includeNodes),
+            _field(getLocalText.s("Exclude nodes"), _excludeNodes),
+            _field(getLocalText.s("Include countries"), _includeCountries),
+            _field(getLocalText.s("Exclude countries"), _excludeCountries),
             const SizedBox(height: 6),
-            _sectionTitle("Config"),
+            _sectionTitle(getLocalText.s("Config")),
             Row(
               children: [
-                Expanded(child: _field("MTU", _mtu, numeric: true)),
+                Expanded(child: _field(getLocalText.s("MTU"), _mtu, numeric: true)),
                 const SizedBox(width: 8),
-                Expanded(child: _field("DNS", _dns)),
+                Expanded(child: _field(getLocalText.s("DNS"), _dns)),
               ],
             ),
             const SizedBox(height: 6),
-            _sectionTitle("WARP in WARP"),
-            _field("Through endpoint", _through),
+            _sectionTitle(getLocalText.s("WARP in WARP")),
+            _field(getLocalText.s("Through endpoint"), _through),
             _choiceWrap(innerOptions, _innerProto, (v) => _innerProto = v),
             if (isAwg) ...[
               const SizedBox(height: 10),
-              _sectionTitle("AWG parameters"),
+              _sectionTitle(getLocalText.s("AWG parameters")),
               Row(
                 children: [
-                  Expanded(child: _field("Junk count", _awgJc, numeric: true)),
+                  Expanded(child: _field(getLocalText.s("Junk count"), _awgJc, numeric: true)),
                   const SizedBox(width: 8),
-                  Expanded(child: _field("Junk min", _awgJmin, numeric: true)),
+                  Expanded(child: _field(getLocalText.s("Junk min"), _awgJmin, numeric: true)),
                   const SizedBox(width: 8),
-                  Expanded(child: _field("Junk max", _awgJmax, numeric: true)),
+                  Expanded(child: _field(getLocalText.s("Junk max"), _awgJmax, numeric: true)),
                 ],
               ),
-              _field("I1", _awgI1),
+              _field(getLocalText.s("I1"), _awgI1),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
                 dense: true,
@@ -689,9 +688,9 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
             ],
             if (isMasque) ...[
               const SizedBox(height: 10),
-              _sectionTitle("MASQUE"),
-              _field("MASQUE SNI", _masqueSni),
-              _field("MASQUE attempts", _masqueAttempts, numeric: true),
+              _sectionTitle(getLocalText.s("MASQUE")),
+              _field(getLocalText.s("MASQUE SNI"), _masqueSni),
+              _field(getLocalText.s("MASQUE attempts"), _masqueAttempts, numeric: true),
             ],
           ],
         ),

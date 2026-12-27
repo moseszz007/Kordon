@@ -9792,5 +9792,80 @@
   },
   "WG": {
     "value": "WG"
+  },
+  "AWG parameters": {
+    "value": "Параметры AWG"
+  },
+  "Best endpoint by": {
+    "value": "Лучший адрес по"
+  },
+  "Custom target": {
+    "value": "Свои адреса"
+  },
+  "Endpoint ping": {
+    "value": "Пинг до адреса"
+  },
+  "Exclude countries": {
+    "value": "Исключить страны"
+  },
+  "Exclude nodes": {
+    "value": "Исключить узлы"
+  },
+  "I1": {
+    "value": "I1"
+  },
+  "Include countries": {
+    "value": "Включить страны"
+  },
+  "Include nodes": {
+    "value": "Включить узлы"
+  },
+  "Jobs": {
+    "value": "Потоки"
+  },
+  "Junk count": {
+    "value": "Jc — пакетов"
+  },
+  "Junk max": {
+    "value": "Jmax — размер"
+  },
+  "Junk min": {
+    "value": "Jmin — размер"
+  },
+  "Loss": {
+    "value": "Потери"
+  },
+  "MASQUE": {
+    "value": "MASQUE"
+  },
+  "MASQUE SNI": {
+    "value": "MASQUE SNI"
+  },
+  "MASQUE attempts": {
+    "value": "Попытки MASQUE"
+  },
+  "Scan settings": {
+    "value": "Параметры сканирования"
+  },
+  "Scan type": {
+    "value": "Тип сканирования"
+  },
+  "Seen as": {
+    "value": "Выход (seen as)"
+  },
+  "Through endpoint": {
+    "value": "Через эндпоинт"
+  },
+  "Timeout": {
+    "value": "Таймаут"
+  },
+  "Tunnel ping": {
+    "value": "Пинг в туннеле"
+  },
+  "Tunnel pings": {
+    "value": "Пинги в туннеле"
+  },
+  "WARP in WARP": {
+    "value": "WARP в WARP"
   }
 }

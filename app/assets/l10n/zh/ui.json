@@ -9435,5 +9435,80 @@
   },
   "WG": {
     "value": "WG"
+  },
+  "AWG parameters": {
+    "value": "AWG 参数"
+  },
+  "Best endpoint by": {
+    "value": "最佳端点依据"
+  },
+  "Custom target": {
+    "value": "自定义目标"
+  },
+  "Endpoint ping": {
+    "value": "端点延迟"
+  },
+  "Exclude countries": {
+    "value": "排除国家"
+  },
+  "Exclude nodes": {
+    "value": "排除节点"
+  },
+  "I1": {
+    "value": "I1"
+  },
+  "Include countries": {
+    "value": "包含国家"
+  },
+  "Include nodes": {
+    "value": "包含节点"
+  },
+  "Jobs": {
+    "value": "并发数"
+  },
+  "Junk count": {
+    "value": "Jc 包数"
+  },
+  "Junk max": {
+    "value": "Jmax 最大值"
+  },
+  "Junk min": {
+    "value": "Jmin 最小值"
+  },
+  "Loss": {
+    "value": "丢包"
+  },
+  "MASQUE": {
+    "value": "MASQUE"
+  },
+  "MASQUE SNI": {
+    "value": "MASQUE SNI"
+  },
+  "MASQUE attempts": {
+    "value": "MASQUE 尝试次数"
+  },
+  "Scan settings": {
+    "value": "扫描设置"
+  },
+  "Scan type": {
+    "value": "扫描类型"
+  },
+  "Seen as": {
+    "value": "出口地区"
+  },
+  "Through endpoint": {
+    "value": "经由端点"
+  },
+  "Timeout": {
+    "value": "超时"
+  },
+  "Tunnel ping": {
+    "value": "隧道延迟"
+  },
+  "Tunnel pings": {
+    "value": "隧道探测次数"
+  },
+  "WARP in WARP": {
+    "value": "WARP 嵌套"
   }
 }
