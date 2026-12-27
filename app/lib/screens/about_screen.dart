@@ -104,8 +104,6 @@ class AboutScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const _UpdateBlock(),
-          const SizedBox(height: 8),
           const _SourcesCard(),
           const SizedBox(height: 8),
           Card(

@@ -21,7 +21,6 @@ import '../services/error_humanize.dart';
 import '../services/nudges/active_time_tracker.dart';
 import '../services/nudges/nudge_service.dart';
 import '../services/nudges/nudge_nav.dart';
-import '../services/version_info.dart';
 import 'about_screen.dart';
 import 'app_settings_screen.dart';
 import 'config_screen.dart';
@@ -30,7 +29,6 @@ import 'home/nudge_screen.dart';
 import 'routing_screen.dart';
 import 'settings_screen.dart';
 import 'diagnostics/diagnostics_screen.dart';
-import 'stats_screen.dart';
 import 'home/widgets/detour_cycle_sheet.dart';
 import 'home/widgets/errors_counter_row.dart';
 import 'home/widgets/traffic_bar.dart';
@@ -46,7 +44,6 @@ import 'home/widgets/node_list.dart';
 import 'home/widgets/status_chip.dart';
 import '../widgets/pool_view_dialog.dart';
 import 'home/home_menus.dart';
-import '../services/usage_stats/usage_sender.dart';
 import 'home/home_dialogs.dart';
 import 'home/node_filter_view_model.dart';
 import 'home/node_list_presenter.dart';
@@ -66,7 +63,6 @@ import '../services/rule_links.dart';
 import '../services/rule_set_auto_updater.dart';
 import '../services/subscription/auto_updater.dart';
 import '../services/startup_timing.dart';
-import '../services/update_checker.dart';
 import '../vpn/box_vpn_client.dart';
 import '../services/l10n/locale_controller.dart';
 import 'home/widgets/template_warnings_snack.dart';
@@ -183,11 +179,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
   /// §107 (R3): one-shot listener «subController освободился — догнать
   /// pending rebuild», см. [_retryRebuildWhenIdle].
   VoidCallback? _idleRetryListener;
-
-  /// §141 P1.9f — one-shot update-check таймер (5с после старта). Хранится,
-  /// чтобы отменить в `dispose()`: `mounted`-guard в колбэке и так
-  /// нейтрализует поздний выстрел, но висящий таймер — лишний (гигиена).
-  Timer? _updateCheckTimer;
 
   // §085 R3 — весь node-filter state (§048 regex/protocols/subscriptions/
   // ping + show-detour/show-non-matching + §083 per-direction memory)
@@ -387,37 +378,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
         if (mounted) unawaited(_openLxboxLinkRequest()); // задача 819
       }));
     });
-    // Update check (§036 + §390): снек показываем ТОЛЬКО из кеша, на старте.
-    // Сетевой fetch (через 5 сек, throttled 24h) снек НЕ поднимает — его
-    // результат ложится в `last_known_version` и всплывёт на следующем
-    // запуске, где его подхватит hydrate(). Так уведомление никогда не
-    // выскакивает поверх работающего приложения.
-    unawaited(_hydrateAndMaybeNotify());
-    _updateCheckTimer = Timer(const Duration(seconds: 5), () {
-      if (!mounted) return;
-      unawaited(
-        UpdateChecker.I.maybeCheck(localVersion: VersionInfo.I.version),
-      );
-    });
-  }
-
-  /// §390 — единственная точка показа update-снека: кеш `last_known_version`
-  /// на старте. `UpdateChecker.latest` при этом продолжает жить для About-блока
-  /// и §047-эмиттера, но слушателя-показывателя у него больше нет.
-  bool _updateSnackbarShown = false;
-  Future<void> _hydrateAndMaybeNotify() async {
-    await UpdateChecker.I.hydrate(localVersion: VersionInfo.I.version);
-    final info = UpdateChecker.I.latest.value;
-    if (info == null) return;
-    if (_updateSnackbarShown) return;
-    if (!mounted) return;
-    // Флаг `_updateSnackbarShown` выставляется через `onShown` callback ровно
-    // когда SnackBar реально показывается.
-    await maybeShowUpdateSnackbar(
-      context,
-      info,
-      onShown: () => _updateSnackbarShown = true,
-    );
   }
 
   /// §274 — сборка конфига нашла Направления с фильтром-без-совпадений (Направление
@@ -668,7 +628,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
       await Future.wait([_subController.rehydrationDone, _controllerInit]);
       // Статистика: проверка «пора ли» на событиях окна — после регидрации,
       // чтобы отчёт видел узлы подписок.
-      UsageSender.I.attach();
       // Задача 772 — точка «готов»: первый кадр с конфигом и узлами подписок.
       WidgetsBinding.instance
           .addPostFrameCallback((_) => StartupTiming.I.readyShown());
@@ -800,7 +759,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
       _subController.removeListener(idleRetry);
       _idleRetryListener = null;
     }
-    _updateCheckTimer?.cancel(); // §141 P1.9f
     unawaited(_directionDeletedSub?.cancel());
     _filter.removeListener(_onFilterChanged);
     _filter.dispose();
@@ -1060,15 +1018,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
           homeController: _controller,
           initialTab: DiagnosticsTab.values[at],
         );
-      case 'stats':
-        // Как пункт drawer: без поднятого туннеля данных нет — кнопку прячем.
-        if (!_controller.state.tunnelUp) return null;
-        return StatsScreen(
-          configRaw: _controller.state.activeConfigRaw,
-          subController: _subController,
-          homeController: _controller,
-          initialTab: StatsTab.values[at],
-        );
       case 'config':
         return ConfigScreen(
           controller: _controller,
@@ -1080,17 +1029,6 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver, Ti
         // `about/donate` — экран About с сразу открытым попапом способов
         // поддержки (донат — состояние экрана, а не отдельный экран).
         return AboutScreen(openDonate: tab == 'donate');
-      case 'profiler':
-        // Семантический алиас: трафик-профайлер («куда ходят приложения») —
-        // вкладка Live на Statistics (§264-266). НЕ Debug/Profiling: там
-        // pprof-слепки ядра, другая фича. Гейт как у stats.
-        if (!_controller.state.tunnelUp) return null;
-        return StatsScreen(
-          configRaw: _controller.state.activeConfigRaw,
-          subController: _subController,
-          homeController: _controller,
-          initialTab: StatsTab.live,
-        );
     }
     return null;
   }

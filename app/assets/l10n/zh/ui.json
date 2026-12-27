@@ -1737,9 +1737,6 @@
   "Check for updates": {
     "value": "检查更新"
   },
-  "Check for updates on launch": {
-    "value": "启动时检查更新"
-  },
   "Check for updates?": {
     "value": "检查更新？"
   },
@@ -4169,9 +4166,6 @@
   "Ping target": {
     "value": "测速目标"
   },
-  "Pings github.com once a day for new releases. Tap the message to open the update page — the GitHub release or the app's store page. Later hides it until the next launch, Ignore skips this version.": {
-    "value": "每天访问一次 github.com 检查新版本。点按消息会打开更新页面——GitHub 发布页或应用商店页面。「稍后」隐藏至下次启动，「不再提醒」跳过此版本。"
-  },
   "Pinned. UI actions skip config rebuild — useful when testing PUT /config overrides.": {
     "value": "已固定。界面操作会跳过配置重建——在测试 PUT /config 覆盖时很有用。"
   },
@@ -5431,9 +5425,6 @@
   "Open now, by rule": {
     "value": "当前打开，按规则"
   },
-  "Traffic by outbound": {
-    "value": "按出站统计流量"
-  },
   "Traffic goes directly to this server.": {
     "value": "流量直接发往该服务器。"
   },
@@ -5532,9 +5523,6 @@
   },
   "Updated %s": {
     "value": "已更新 %s"
-  },
-  "Updates": {
-    "value": "更新"
   },
   "Upload": {
     "value": "上传"
@@ -8533,9 +8521,6 @@
   },
   "Activate": {
     "value": "激活"
-  },
-  "Always on while the AI chat is active.": {
-    "value": "AI 聊天启用期间始终开启。"
   },
   "On while the AI chat is active. Turning it off also turns off the AI chat.": {
     "value": "AI 聊天启用期间保持开启。关闭统计也会关闭 AI 聊天。"

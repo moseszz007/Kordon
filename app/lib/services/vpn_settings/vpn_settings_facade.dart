@@ -16,7 +16,6 @@
 import 'dart:async';
 
 import '../settings_storage.dart';
-import '../usage_stats/usage_sender.dart';
 import '../subscription/subscription_identity.dart' show generateProxyPassword;
 
 class VpnSettingsFacade {
@@ -41,7 +40,6 @@ class VpnSettingsFacade {
       await SettingsStorage.setNativeHasTun(next.hasTun);
     }
     // Статистика: срок для фона зависит от режима (SOCKS — «никогда»).
-    unawaited(UsageSender.I.rescheduleBackground());
     return next;
   }
 

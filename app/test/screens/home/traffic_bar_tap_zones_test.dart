@@ -11,16 +11,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:lxbox/controllers/home_controller.dart';
 import 'package:lxbox/models/home_state.dart';
 import 'package:lxbox/screens/home/widgets/traffic_bar.dart';
-import 'package:lxbox/screens/stats_screen.dart';
 import 'package:lxbox/services/l10n/locale_controller.dart';
 import 'package:lxbox/services/settings_storage.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
-
-// §800 — полоса трафика на главном: короткий тап по ↑/↓ переключает объём ↔
-// скорость и Statistics не открывает; короткий тап по правой части
-// (соединения, серверы) открывает Statistics, как до §800; долгий по ↑/↓ —
-// тоже Statistics.
 
 class _FakePathProvider extends PathProviderPlatform
     with MockPlatformInterfaceMixin {
@@ -100,7 +94,7 @@ void main() {
       ),
     ));
     await tester.pump();
-    observer.pushes = 0; // начальный маршрут home не считаем
+    observer.pushes = 0;
     return observer;
   }
 
@@ -109,7 +103,7 @@ void main() {
     await tester.pump(const Duration(seconds: 5));
   }
 
-  testWidgets('tap on ↑/↓ switches volume ↔ speed, Statistics stays closed',
+  testWidgets('tap on arrows switches volume to speed and does not navigate',
       (tester) async {
     final home = HomeController();
     addTearDown(home.dispose);
@@ -126,53 +120,23 @@ void main() {
     expect(find.text('2.0KB'), findsOneWidget);
 
     expect(observer.pushes, 0);
-    expect(find.byType(StatsScreen), findsNothing);
     await closeAll(tester);
   });
 
-  for (final icon in [Icons.link, Icons.dns_outlined]) {
-    testWidgets('tap on the $icon counter opens Statistics, mode unchanged',
-        (tester) async {
-      final home = HomeController();
-      addTearDown(home.dispose);
-      final observer = await pumpBar(tester, home);
-
-      await tester.tap(find.byIcon(icon));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 500));
-      expect(observer.pushes, 1);
-      expect(find.byType(StatsScreen), findsOneWidget);
-      // Режим ↑/↓ не переключился: под Statistics полоса всё ещё в объёме.
-      expect(find.text('2.0KB', skipOffstage: false), findsOneWidget);
-      expect(find.text('512 B/s', skipOffstage: false), findsNothing);
-      await closeAll(tester);
-    });
-  }
-
-  testWidgets('tap on the empty right part of the bar opens Statistics',
+  testWidgets('connection counters and long press do not navigate',
       (tester) async {
     final home = HomeController();
     addTearDown(home.dispose);
     final observer = await pumpBar(tester, home);
 
-    final zone = tester.getRect(
-      find.byKey(const ValueKey('traffic-bar-stats-zone')),
-    );
-    await tester.tapAt(zone.centerRight - const Offset(4, 0));
-    await tester.pump();
-    expect(observer.pushes, 1);
-    await closeAll(tester);
-  });
-
-  testWidgets('long press on ↑/↓ still opens Statistics', (tester) async {
-    final home = HomeController();
-    addTearDown(home.dispose);
-    final observer = await pumpBar(tester, home);
+    await tester.tap(find.byIcon(Icons.link));
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(observer.pushes, 0);
+    expect(find.text('2.0KB'), findsOneWidget);
 
     await tester.longPress(find.byIcon(Icons.arrow_upward));
     await tester.pump();
-    expect(observer.pushes, 1);
-    expect(find.text('2.0KB'), findsOneWidget);
+    expect(observer.pushes, 0);
     await closeAll(tester);
   });
 }

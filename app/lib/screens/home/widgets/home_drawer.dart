@@ -11,7 +11,6 @@ import '../../debug_screen.dart';
 import '../../routing_screen.dart';
 import '../../settings_screen.dart';
 import '../../diagnostics/diagnostics_screen.dart';
-import '../../stats_screen.dart';
 import '../../subscriptions_screen.dart';
 import '../../warp_scout_screen.dart';
 import '../../../services/ai_chat/chat_controller.dart';
@@ -131,20 +130,6 @@ class HomeDrawer extends StatelessWidget {
                             buildScreen: (a) => (currentRouteScreen ??
                                 buildRouteScreen)(a)),
                         name: kAiChatRouteName),
-              ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.bar_chart_outlined),
-              title: Text(getLocalText.s("Statistics")),
-              subtitle: Text(getLocalText.s("Traffic by outbound")),
-              enabled: controller.state.tunnelUp,
-              onTap: () => _go(
-                context,
-                StatsScreen(
-                  configRaw: controller.state.activeConfigRaw, // §311 — срез ядра
-                  subController: subController,
-                  homeController: controller,
-                ),
               ),
             ),
             ListTile(

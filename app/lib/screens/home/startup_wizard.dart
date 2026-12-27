@@ -2,7 +2,6 @@ import 'package:flutter/widgets.dart';
 
 import '../../vpn/box_vpn_client.dart';
 import 'home_dialogs.dart';
-import 'usage_stats_prompt.dart';
 
 /// Единый last-mile движок first-run-онбординга. Прогоняет шаги
 /// **последовательно** (await каждый) — следующий показывается только после
@@ -40,16 +39,5 @@ class StartupWizard {
     // 3. Add QS tile — на API 33+ системный промпт, на старых тихо no-op.
     if (!context.mounted) return;
     await maybeShowAddTilePrompt(context, vpn);
-
-    // 4. §395 — автопроверка обновлений: спрашиваем явно, потому что фоновый
-    //    запрос к github.com без согласия — anti-feature Tracking у F-Droid.
-    //    Последним: работе не мешает, в отличие от шагов выше.
-    if (!context.mounted) return;
-    await maybeShowUpdateCheckPrompt(context);
-
-    // 5. Статистика использования — разовый вопрос, после вопроса об
-    //    обновлениях.
-    if (!context.mounted) return;
-    await maybeShowUsageStatsPrompt(context);
   }
 }

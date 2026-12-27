@@ -5,7 +5,6 @@ import '../../services/l10n/locale_controller.dart';
 import '../../services/project_links.dart';
 import '../../services/url_launcher.dart' as ul;
 import '../../widgets/safe_bottom.dart';
-import '../usage_stats_screen.dart';
 import 'ai_chat_own_model_screen.dart';
 
 /// Чат ещё не включён: два способа включить. Отсюда ничего не уходит.
@@ -71,26 +70,6 @@ class AiChatTerms extends StatelessWidget {
               style: small?.copyWith(color: theme.colorScheme.primary)),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      CheckboxListTile(
-        value: true,
-        onChanged: null,
-        controlAffinity: ListTileControlAffinity.leading,
-        contentPadding: EdgeInsets.zero,
-        title: Text(getLocalText.s("Share anonymous usage statistics")),
-      ),
-      Padding(
-        padding: const EdgeInsetsDirectional.only(start: 56),
-        child: Wrap(spacing: 4, children: [
-          Text(getLocalText.s("Always on while the AI chat is active."),
-              style: small),
-          link(
-            getLocalText.s("See what is sent"),
-            () => Navigator.of(context).push(MaterialPageRoute<void>(
-                builder: (_) => const UsageStatsScreen())),
-          ),
-        ]),
-      ),
-      const SizedBox(height: 18),
       Wrap(spacing: 4, children: [
         Text(
           getLocalText.s("By activating I agree that this data is sent to and processed on the servers of L×Box and AI services."),

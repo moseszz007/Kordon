@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../../../services/l10n/locale_controller.dart';
 import '../../../services/settings_storage.dart';
 import '../../../widgets/template_var_list.dart';
-import 'update_status_row.dart';
-import 'usage_stats_block.dart';
 
 /// §707 итер. 9 — кнопка уведомления VPN → её ключ секции `native_prefs`
 /// (JSON-истина, зеркало `boxvpn_boot` пишет SettingsStorage).
@@ -210,20 +208,6 @@ class GeneralTab extends StatelessWidget {
             ),
           ],
         ),
-        SettingsIsland(
-          title: getLocalText.s("Updates"),
-          children: [
-            SwitchListTile(
-              title: Text(getLocalText.s("Check for updates on launch")),
-              subtitle: Text(getLocalText.s("Pings github.com once a day for new releases. Tap the message to open the update page — the GitHub release or the app's store page. Later hides it until the next launch, Ignore skips this version.")),
-              secondary: const Icon(Icons.system_update_alt),
-              value: autoCheckUpdates,
-              onChanged: loaded ? onAutoCheckUpdatesChanged : null,
-            ),
-            const UpdateStatusRow(),
-          ],
-        ),
-        const UsageStatsBlock(),
         SettingsIsland(
           title: getLocalText.s("Feedback"),
           children: [

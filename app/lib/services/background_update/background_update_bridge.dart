@@ -16,7 +16,6 @@ import '../source_update_notice.dart';
 import '../../vpn/platform_channels.dart';
 import '../debug/debug_registry.dart';
 import '../subscription/auto_updater.dart';
-import '../usage_stats/usage_sender.dart';
 import 'start_repair.dart';
 
 /// 027F — обновление подписок и наборов правил при закрытом окне. Выключатель
@@ -386,7 +385,6 @@ class BackgroundUpdateWindowObserver with WidgetsBindingObserver {
     BackgroundUpdateBridge.attachWindow(
         ({required bool subs, required bool usage}) async {
       // Статистика: свёрнутое окно могло проспать свой таймер.
-      if (usage) unawaited(UsageSender.I.check());
       if (!subs) return;
       await DebugRegistry.I.autoUpdater?.maybeUpdateAll(UpdateTrigger.periodic);
       // Наборы правил окно само проверяет только на экране; будильник при
