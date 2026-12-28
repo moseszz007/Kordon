@@ -1,0 +1,1 @@
+Kordon: the app is now Kordon in the interface, app name and docs. WarpScout: add all working MASQUE H2 servers by SNI in one tap or automatically after a scan - they go to the WarpScout auto-select group. APK files are now named Kordon-v2.27.1-*.apk.

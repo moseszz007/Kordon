@@ -8,7 +8,41 @@
 
 ## [Unreleased]
 
-## [2.27.0] — 2026-12-24
+## [2.27.1] - 2026-12-28
+
+### Added
+
+- **WarpScout: auto mode for MASQUE H2 by SNI.** In the SNI results, **Add all
+  working to servers** requests a MASQUE H2 config for every SNI that reached
+  Cloudflare WARP, adds the nodes to a new `WarpScout` auto-select folder and
+  switches to it when the VPN is on. The SNI form has **Add automatically after
+  scan**. (RU: WarpScout: авто-режим MASQUE H2 по SNI. В результатах SNI
+  кнопка «Добавить все рабочие в серверы» запрашивает конфиг MASQUE H2 для
+  каждого рабочего SNI, добавляет узлы в новую папку `WarpScout` с
+  автовыбором и переключается на неё при включённом VPN. В форме SNI —
+  переключатель «Добавлять автоматически после сканирования».)
+
+### Changed
+
+- **Visible branding is Kordon.** Interface, localization (en/ru/zh), Android
+  app name, README, in-app repository links (`moseszz007/Kordon`), F-Droid and
+  Google Play listing, release pages and APK file names now use Kordon.
+  Technical identifiers (`lxbox://` links, storage file names, Kotlin classes,
+  subscription User-Agent token) are kept for compatibility. (RU: Видимый
+  бренд — Kordon. Интерфейс, локализация (en/ru/zh), название Android-
+  приложения, README, ссылки в приложении на репозиторий
+  (`moseszz007/Kordon`), страницы в F-Droid и Google Play, страницы релизов и
+  имена APK теперь используют Kordon. Технические идентификаторы остались
+  прежними ради совместимости.)
+
+- **CI:** release title and APK names are `Kordon`; the Google Play upload uses
+  the current application id `com.moseszz007.kordon`; release manifest links
+  point to `moseszz007/Kordon`. (RU: CI: заголовок релиза и имена APK —
+  `Kordon`; загрузка в Google Play использует актуальный application id
+  `com.moseszz007.kordon`; ссылки в манифесте релиза ведут на
+  `moseszz007/Kordon`.)
+
+## [2.27.0] - 2026-12-24
 
 ### Added
 

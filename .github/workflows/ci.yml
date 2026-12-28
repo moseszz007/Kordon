@@ -1,4 +1,4 @@
-# LxBox — CI/CD
+# Kordon - CI/CD
 #
 # Ветки:
 #   - develop — основная ветка разработки (все feature/fix PR'ы)
@@ -860,7 +860,7 @@ jobs:
         uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
         with:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
-          packageName: com.leadaxe.lxbox
+          packageName: com.moseszz007.kordon
           releaseFiles: play/app-release.aab
           track: ${{ steps.target.outputs.track }}
           status: ${{ steps.target.outputs.status }}
@@ -887,7 +887,7 @@ jobs:
           path: release-artifacts
 
       - name: Prepare APKs
-        # Renames per-ABI / universal files to LxBox-vX.Y.Z-<variant>.apk
+        # Renames per-ABI / universal files to Kordon-vX.Y.Z-<variant>.apk
         # для консистентности с прошлыми релизами (UpdateChecker парсит имя).
         run: |
           set -euo pipefail
@@ -898,29 +898,29 @@ jobs:
               echo "ERROR: APK for variant=$VARIANT not found!"
               exit 1
             fi
-            cp "$SRC" "LxBox-${VERSION}-${VARIANT}.apk"
+            cp "$SRC" "Kordon-${VERSION}-${VARIANT}.apk"
           done
-          ls -la LxBox-*.apk
+          ls -la Kordon-*.apk
           # SHA-256 всех файлов выпуска в формате sha256sum, как в лаунчере.
           # Роботы качают все файлы выпуска, так что по скачиваниям
           # checksums.txt видно число автоматических скачиваний.
-          sha256sum LxBox-*.apk > checksums.txt
+          sha256sum Kordon-*.apk > checksums.txt
           cat checksums.txt
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ needs.meta.outputs.tag }}
-          name: LxBox ${{ needs.meta.outputs.version }}
+          name: Kordon ${{ needs.meta.outputs.version }}
           draft: false
           # §436 — rc помечается pre-release: GitHub не делает его Latest, и
           # /releases/latest (UpdateChecker) продолжает отдавать прошлый stable.
           prerelease: ${{ needs.meta.outputs.is_prerelease == 'true' }}
           files: |
-            LxBox-${{ needs.meta.outputs.version }}-arm64-v8a.apk
-            LxBox-${{ needs.meta.outputs.version }}-armeabi-v7a.apk
-            LxBox-${{ needs.meta.outputs.version }}-x86_64.apk
-            LxBox-${{ needs.meta.outputs.version }}-universal.apk
+            Kordon-${{ needs.meta.outputs.version }}-arm64-v8a.apk
+            Kordon-${{ needs.meta.outputs.version }}-armeabi-v7a.apk
+            Kordon-${{ needs.meta.outputs.version }}-x86_64.apk
+            Kordon-${{ needs.meta.outputs.version }}-universal.apk
             checksums.txt
           body_path: RELEASE_NOTES.md
 
@@ -948,20 +948,20 @@ jobs:
         run: |
           mkdir -p docs
           NOW=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
-          BASE="https://github.com/Leadaxe/LxBox/releases/download/${TAG}"
+          BASE="https://github.com/moseszz007/Kordon/releases/download/${TAG}"
           cat > docs/latest.json <<EOF
           {
-            "\$schema": "https://github.com/Leadaxe/LxBox/blob/main/docs/latest.json",
+            "\$schema": "https://github.com/moseszz007/Kordon/blob/main/docs/latest.json",
             "tag": "${TAG}",
-            "name": "L×Box ${VERSION}",
+            "name": "Kordon ${VERSION}",
             "published_at": "${NOW}",
-            "html_url": "https://github.com/Leadaxe/LxBox/releases/tag/${TAG}",
-            "apk_url": "${BASE}/LxBox-${VERSION}-universal.apk",
+            "html_url": "https://github.com/moseszz007/Kordon/releases/tag/${TAG}",
+            "apk_url": "${BASE}/Kordon-${VERSION}-universal.apk",
             "apk_urls": {
-              "arm64-v8a":   "${BASE}/LxBox-${VERSION}-arm64-v8a.apk",
-              "armeabi-v7a": "${BASE}/LxBox-${VERSION}-armeabi-v7a.apk",
-              "x86_64":      "${BASE}/LxBox-${VERSION}-x86_64.apk",
-              "universal":   "${BASE}/LxBox-${VERSION}-universal.apk"
+              "arm64-v8a":   "${BASE}/Kordon-${VERSION}-arm64-v8a.apk",
+              "armeabi-v7a": "${BASE}/Kordon-${VERSION}-armeabi-v7a.apk",
+              "x86_64":      "${BASE}/Kordon-${VERSION}-x86_64.apk",
+              "universal":   "${BASE}/Kordon-${VERSION}-universal.apk"
             },
             "min_supported": "1.0.0",
             "_comment": "Updated automatically by CI on every release tag push (see .github/workflows/ci.yml). Used by UpdateChecker as a fallback when api.github.com is rate-limited. apk_url = universal fallback (works on any ABI). apk_urls.<abi> = per-architecture optimized variants."
