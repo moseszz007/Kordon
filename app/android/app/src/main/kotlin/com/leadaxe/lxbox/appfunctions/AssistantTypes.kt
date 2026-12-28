@@ -87,7 +87,7 @@ data class ExitSelection(
     val changed: Boolean,
 )
 
-/** The answer of an L×Box API route. */
+/** The answer of an Kordon API route. */
 @AppFunctionSerializable(isDescribedByKDoc = true)
 data class ApiResponse(
     /** The status code of the route, as in HTTP: 200 is success, 4xx is a rejected request. */

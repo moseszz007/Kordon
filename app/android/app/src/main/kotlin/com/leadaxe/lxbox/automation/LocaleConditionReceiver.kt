@@ -8,7 +8,7 @@ import com.leadaxe.lxbox.vpn.AutomationCache
 import com.leadaxe.lxbox.vpn.TunnelState
 import com.leadaxe.lxbox.vpn.VpnStatus
 
-/// §047 Шаг 2 — condition-плагин (Locale/Tasker «State → Plugin → L×Box»).
+/// §047 Шаг 2 — condition-плагин (Locale/Tasker «State → Plugin → Kordon»).
 ///
 /// Host (Tasker) шлёт `QUERY_CONDITION` + `EXTRA_BUNDLE` периодически и читает
 /// **ordered-broadcast result code**: SATISFIED / UNSATISFIED / UNKNOWN.

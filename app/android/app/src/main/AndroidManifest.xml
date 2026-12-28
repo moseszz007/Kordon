@@ -290,7 +290,7 @@
             android:exported="false" />
 
         <!-- §047 Шаг 2 — Locale / Tasker plugin-стандарт (twofortyfouram).
-             L×Box виден в Tasker как Plugin (Action + State). Edit-Activity
+             Kordon виден в Tasker как Plugin (Action + State). Edit-Activity
              exported (хост открывает их). Fire/Query receiver'ы БЕЗ
              `android:permission` (стандарт запрещает — хост проверяет права
              сам); `enabled="false"` — включаются мастер-toggle'ом

@@ -1502,7 +1502,7 @@ List<String> _normalizeBssids(List<String> bssids) {
 
 /// Версия IP правила (контракт 1.1.219, BACKUP.md §2): `resolve.strategy`;
 /// сохранённая галка `dns.forceIpv4` читается как `ipv4_only`. Пусто — не
-/// задано. Старые записи L×Box несли галку и стратегию порознь: галка рядом
+/// задано. Старые записи Kordon несли галку и стратегию порознь: галка рядом
 /// с `prefer_*` глушила IPv6-ответы, то есть давала IPv4 only, — так и
 /// читается; рядом с `ipv4_only` / `ipv6_only` действует стратегия.
 String ruleIpStrategy(RuleResolve? resolve, RuleDns? dns) {

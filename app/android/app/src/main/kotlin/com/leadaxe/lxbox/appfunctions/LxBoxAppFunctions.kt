@@ -44,7 +44,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 abstract class LxBoxAppFunctions : AppFunctionService() {
 
     /**
-     * Connects the L×Box VPN tunnel using the configuration selected in the app.
+     * Connects the Kordon VPN tunnel using the configuration selected in the app.
      *
      * Returns the tunnel state after the connection attempt settles.
      */
@@ -78,7 +78,7 @@ abstract class LxBoxAppFunctions : AppFunctionService() {
     }
 
     /**
-     * Disconnects the L×Box VPN tunnel.
+     * Disconnects the Kordon VPN tunnel.
      *
      * Returns the tunnel state after the disconnection settles.
      */
@@ -94,7 +94,7 @@ abstract class LxBoxAppFunctions : AppFunctionService() {
     }
 
     /**
-     * Returns the current state of the L×Box VPN tunnel.
+     * Returns the current state of the Kordon VPN tunnel.
      */
     @AppFunctionDeclaration(isDescribedByKDoc = true, isEnabled = false)
     suspend fun getVpnStatus(): VpnState = held { getVpnStatusNow() }
@@ -209,7 +209,7 @@ abstract class LxBoxAppFunctions : AppFunctionService() {
     // дождались — уведомление и `app_not_open`. Политику проверяет Dart.
 
     /**
-     * Returns the list of L×Box API routes available to assistants: method, path, purpose and parameters.
+     * Returns the list of Kordon API routes available to assistants: method, path, purpose and parameters.
      */
     @AppFunctionDeclaration(isDescribedByKDoc = true, isEnabled = false)
     suspend fun getApiHelp(): ApiResponse {
@@ -219,9 +219,9 @@ abstract class LxBoxAppFunctions : AppFunctionService() {
     }
 
     /**
-     * Calls an L×Box API route from the list of routes available to assistants.
+     * Calls an Kordon API route from the list of routes available to assistants.
      * Returns the status code of the route and its JSON answer. Routes that
-     * change settings run only when the user has allowed changes in the L×Box
+     * change settings run only when the user has allowed changes in the Kordon
      * settings; otherwise they answer with status 403.
      *
      * @param method The request method: GET, POST, PUT, PATCH or DELETE.
@@ -269,7 +269,7 @@ abstract class LxBoxAppFunctions : AppFunctionService() {
                 AssistantError.INVALID_ARGUMENT -> AppFunctionInvalidArgumentException(msg)
                 AssistantError.BUSY -> AppFunctionLimitExceededException(msg)
                 AssistantError.VPN_OFF,
-                // §750 — окно L×Box не открылось: функция сейчас недоступна
+                // §750 — окно Kordon не открылось: функция сейчас недоступна
                 // в этом состоянии приложения (ближайший класс rc01).
                 AssistantError.APP_NOT_OPEN -> AppFunctionNotSupportedException(msg)
                 else -> AppFunctionAppUnknownException(msg)

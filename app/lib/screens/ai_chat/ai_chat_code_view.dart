@@ -41,7 +41,7 @@ class AiChatStartView extends StatelessWidget {
         option(
           Icons.confirmation_number_outlined,
           getLocalText.s("Enter promo code"),
-          getLocalText.s("The code comes from the L×Box developer."),
+          getLocalText.s("The code comes from the Kordon developer."),
           AiChatPromoScreen(chat: chat),
         ),
         option(
@@ -72,7 +72,7 @@ class AiChatTerms extends StatelessWidget {
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Wrap(spacing: 4, children: [
         Text(
-          getLocalText.s("By activating I agree that this data is sent to and processed on the servers of L×Box and AI services."),
+          getLocalText.s("By activating I agree that this data is sent to and processed on the servers of Kordon and AI services."),
           style: small,
         ),
         link(

@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart' show rootBundle;
 
-/// Статистика использования — словарь номеров продукта (`p: m`, L×Box).
+/// Статистика использования — словарь номеров продукта (`p: m`, Kordon).
 ///
 /// Источник правды — `assets/usage_stats/dictionary.m.json`; таблицы в
 /// `docs/spec/features/034-USAGE_STATISTICS/FUNCTIONS/dictionary*.md`
@@ -101,7 +101,7 @@ class UsageDictionary {
   UsageDictionary._(this.product, this.format, this.entries)
       : _byNumber = {for (final e in entries) e.number: e};
 
-  /// Буква продукта: `m` — L×Box, `d` — лаунчер.
+  /// Буква продукта: `m` — Kordon, `d` — лаунчер.
   final String product;
   final int format;
   final List<UsageEntry> entries;

@@ -70,7 +70,7 @@ void showEntryContextMenu(
               onTap: () async {
                 Navigator.pop(ctx);
                 await SharePlus.instance.share(ShareParams(
-                    text: entry.url, subject: 'LxBox subscription'));
+                    text: entry.url, subject: 'Kordon subscription'));
               },
             ),
           // §686 — «Update» и «Edit source…» — действия над источником

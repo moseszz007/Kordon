@@ -1149,7 +1149,7 @@ class HomeController extends ChangeNotifier
   }
 
   /// §123 — собрать и отправить строки foreground-уведомления.
-  ///   title = `L×Box [final = <route.final>]` (label Направления, иначе tag)
+  ///   title = `Kordon [final = <route.final>]` (label Направления, иначе tag)
   ///   text  = `<селектор>: <выбранная нода>`, напр. `Germany: L: 🇫🇮⚡Финляндия-2`
   ///           (селектор — label Направления, иначе tag).
   ///           Селектор = selectedGroup, нода = его `now` (= activeInGroup,
@@ -1202,8 +1202,8 @@ class HomeController extends ChangeNotifier
     required Map<String, String> directionLabels,
   }) {
     final title = (routeFinal == null || routeFinal.isEmpty)
-        ? 'L×Box'
-        : 'L×Box [final = ${directionLabels[routeFinal] ?? routeFinal}]';
+        ? 'Kordon'
+        : 'Kordon [final = ${directionLabels[routeFinal] ?? routeFinal}]';
 
     // selectedGroup = активный селектор (vpn-1), activeInGroup = его выбранная
     // нода (`now`). Формат подтекста: «<селектор>: <нода>».

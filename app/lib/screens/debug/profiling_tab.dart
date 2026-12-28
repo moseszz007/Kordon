@@ -61,8 +61,8 @@ class _ProfilingTabState extends State<ProfilingTab>
               mimeType: p.isText ? 'text/plain' : 'application/octet-stream')
         ],
         text: p.isText
-            ? 'L×Box ${p.label}'
-            : 'L×Box ${p.label} — analyze with: go tool pprof $name',
+            ? 'Kordon ${p.label}'
+            : 'Kordon ${p.label} — analyze with: go tool pprof $name',
         subject: name,
       ));
     } catch (e) {

@@ -78,7 +78,7 @@ class DonateMethods {
   static const _url = String.fromEnvironment(
     'LXBOX_DONATE_URL',
     defaultValue:
-        'https://raw.githubusercontent.com/Leadaxe/LxBox/main/app/assets/donate.json',
+        'https://raw.githubusercontent.com/moseszz007/Kordon/main/app/assets/donate.json',
   );
   static const _httpTimeout = Duration(seconds: 10);
   static const _cacheKey = 'donate_cache_json';

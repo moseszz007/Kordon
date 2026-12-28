@@ -15,7 +15,7 @@ library;
 /// тому контракту, по которому приложение судит узел. Ссылка на `develop`
 /// показывала бы страницы вперёд установленной версии.
 const _docsBase =
-    'https://github.com/Leadaxe/LxBox/blob/main/docs/contract';
+    'https://github.com/moseszz007/Kordon/blob/main/docs/contract';
 
 /// Страница кода предупреждения с якорем на его разделе.
 ///

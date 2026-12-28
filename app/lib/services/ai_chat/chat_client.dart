@@ -30,7 +30,7 @@ typedef AiChatAddress = ({String server, String relay});
 const _kAddressUrl = String.fromEnvironment(
   'LXBOX_AI_CHAT_ADDRESS_URL',
   defaultValue:
-      'https://raw.githubusercontent.com/Leadaxe/LxBox/main/app/assets/ai_chat.json',
+      'https://raw.githubusercontent.com/moseszz007/Kordon/main/app/assets/ai_chat.json',
 );
 
 /// Версия протокола.

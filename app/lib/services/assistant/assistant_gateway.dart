@@ -53,7 +53,7 @@ const String kAssistantHelpPath = '/assistant/help';
 
 const String _kForbidden =
     '{"error":"forbidden: this route is not available to assistants"}';
-const String _kChangesOff = 'Changing settings is turned off in L×Box: '
+const String _kChangesOff = 'Changing settings is turned off in Kordon: '
     'App Settings → Automation → Let assistants change settings.';
 const String _kNotReady = '{"error":"not_ready"}';
 

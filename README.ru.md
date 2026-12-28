@@ -7,7 +7,7 @@
 [![Version](https://img.shields.io/github/v/release/moseszz007/Kordon?label=version)](https://github.com/moseszz007/Kordon/releases)
 [![Dart](https://img.shields.io/badge/Dart-3.11%2B-blue)](https://dart.dev/)
 
-> **Kordon** — ребрендинг-форк LxBox: встроенный Telegram WS Proxy, встроенный WarpScout с MASQUE H2 SNI-checker, зелёная тема Kordon и application id `com.moseszz007.kordon`.
+> **Kordon** — бесплатный VPN- и прокси-клиент для Android с открытым исходным кодом: встроенный Telegram WS Proxy, встроенный WarpScout с MASQUE H2 SNI-checker, автоматический выбор рабочего подключения и application id `com.moseszz007.kordon`.
 
 **Одна кнопка для новичка — практически безграничные возможности для эксперта.**
 
@@ -23,12 +23,10 @@ Kordon — бесплатный VPN- и прокси-клиент для Android
 - тонкая настройка DNS;
 - инструменты анализа и профилирования сетевого трафика.
 
-Вы сами решаете, насколько глубоко погружаться в настройки. Без рекламы, без сторонней аналитики, без аккаунта Kordon; статистика использования — по желанию: приложение спрашивает один раз при первом запуске (в версиях из Google Play и с GitHub галочка поставлена, в версии из F-Droid снята), выключить можно в любой момент. Интерфейс на русском и английском.
+Вы сами решаете, насколько глубоко погружаться в настройки. Без рекламы, без сторонней аналитики, без аккаунта Kordon. Интерфейс на русском, английском и китайском.
 
 <p align="center">
-  <a href="https://f-droid.org/ru/packages/com.leadaxe.lxbox/"><img src="https://f-droid.org/badge/get-it-on-ru.png" alt="Доступно на F-Droid" height="80"></a>
-  <a href="https://play.google.com/store/apps/details?id=com.leadaxe.lxbox"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/ru_badge_web_generic.png" alt="Доступно в Google Play" height="80"></a>
-  <a href="https://github.com/moseszz007/Kordon"><img src="docs/badges/get-it-on-github.png" alt="Get it on GitHub" height="80"></a>
+  <a href="https://github.com/moseszz007/Kordon/releases/latest"><img src="docs/badges/get-it-on-github.png" alt="Скачать APK Kordon с GitHub" height="80"></a>
 </p>
 
 **[Скачать последний релиз](https://github.com/moseszz007/Kordon/releases/latest)** | **[English README](README.md)** | **[Руководство пользователя](docs/USER_GUIDE.ru.md)** | **[Поддержать проект](docs/DONATE.ru.md)** | **[Реестр публичных серверов](docs/PUBLIC_SOURCES.ru.md)**
@@ -48,7 +46,7 @@ Kordon — бесплатный VPN- и прокси-клиент для Android
 
 ## Частые вопросы
 
-**Kordon бесплатный?** Да — свободный и открытый, лицензия GPL-3.0, без рекламы, трекеров, сторонней аналитики и без учётной записи. Статистика использования — по желанию: приложение спрашивает один раз при первом запуске, в версиях из Google Play и с GitHub галочка поставлена, в версии из F-Droid снята; выключить можно в любой момент в App Settings → General.
+**Kordon бесплатный?** Да — свободный и открытый, лицензия GPL-3.0, без рекламы, трекеров, сторонней аналитики и без учётной записи.
 
 **Чем отличается от sing-box for Android (SFA)?** SFA — эталонный клиент команды SagerNet: ему отдают сырой JSON. У Kordon полный интерфейс для подписок, узлов, маршрутизации, DNS и диагностики и своё ядро (`sing-box-lx`): AmneziaWG 2.0, нативный XHTTP, исходящий MASQUE, round-robin-балансировщик и idle-suspend простаивающих туннелей. Сырой JSON тоже работает — есть редактор конфига и закрепление конфига.
 
@@ -60,7 +58,7 @@ Kordon поставляет свой форк ядра — [sing-box-lx](https:/
 
 **Есть Cloudflare WARP?** Да — одно нажатие «Получить WARP» регистрирует учётную запись и создаёт ключи WireGuard или MASQUE на устройстве. Приватный ключ не покидает телефон. Ключи лицензии WARP+ поддерживаются.
 
-**Где скачать?** [GitHub Releases](https://github.com/moseszz007/Kordon/releases/latest), [F-Droid](https://f-droid.org/ru/packages/com.leadaxe.lxbox/) и [Google Play](https://play.google.com/store/apps/details?id=com.leadaxe.lxbox).
+**Где скачать?** [GitHub Releases](https://github.com/moseszz007/Kordon/releases/latest).
 
 ---
 

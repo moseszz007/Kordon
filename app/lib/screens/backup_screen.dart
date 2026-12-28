@@ -202,7 +202,7 @@ class _BackupScreenState extends State<BackupScreen> with SnackHelper {
           await File(path).writeAsString(json);
           await SharePlus.instance.share(ShareParams(
             files: [XFile(path, mimeType: 'application/json', name: filename)],
-            subject: 'LxBox backup',
+            subject: 'Kordon backup',
           ));
           usageEvent(2001); // статистика: экспорт бэкапа
           if (!mounted) return;
@@ -334,7 +334,7 @@ class _BackupScreenState extends State<BackupScreen> with SnackHelper {
     }
     final code = TransferCode.tryParse(outcome.value);
     if (code == null) {
-      showSnack(getLocalText.s("This is not a LxBox transfer code"));
+      showSnack(getLocalText.s("This is not a Kordon transfer code"));
       return;
     }
     final confirmed = await _confirmSend(code);

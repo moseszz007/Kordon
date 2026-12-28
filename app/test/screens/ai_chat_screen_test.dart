@@ -258,7 +258,7 @@ void main() {
 
     expect(find.text('Delete the key'), findsNothing);
     await tap('Check connection');
-    expect(find.textContaining('L×Box server: connected · '), findsOneWidget);
+    expect(find.textContaining('Kordon server: connected · '), findsOneWidget);
     expect(find.textContaining('cannot perform actions'), findsOneWidget);
     expect(find.text('Cannot call functions'), findsWidgets);
     await tap('Check connection');
@@ -505,7 +505,7 @@ void main() {
     expect(find.textContaining('Hello', findRichText: true), findsWidgets);
     await tap(find.byIcon(Icons.settings_outlined));
     await tap(find.text('Check connection'));
-    expect(find.textContaining('L×Box server: connected · '), findsOneWidget);
+    expect(find.textContaining('Kordon server: connected · '), findsOneWidget);
     expect(find.textContaining('Google model'), findsNothing);
   });
 

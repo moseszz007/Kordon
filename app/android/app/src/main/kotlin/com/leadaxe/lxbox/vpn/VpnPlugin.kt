@@ -739,13 +739,13 @@ class VpnPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware,
             "getNetworkFacts" -> result.success(NetworkFacts.read(context))
             "getPermissionFacts" -> result.success(PermissionFacts.read(context))
             "openBatteryOptimizationSettings" -> {
-                // Primary — system one-tap prompt («Allow L×Box to ignore
+                // Primary — system one-tap prompt («Allow Kordon to ignore
                 // battery optimizations?»). It targets exactly our package via
                 // `package:` URI, requires REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
                 // permission (declared in manifest), and is the path used by
                 // SFA / NekoBox.
                 // Fallback — общая страница battery-optimization с списком
-                // всех apps (юзеру нужно ткнуть в L×Box). Срабатывает на OEM
+                // всех apps (юзеру нужно ткнуть в Kordon). Срабатывает на OEM
                 // (ColorOS/MIUI/HyperOS), где direct-prompt молча отбрасывается.
                 result.success(openSystemSettings(
                     primaryAction = android.provider.Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
@@ -780,7 +780,7 @@ class VpnPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware,
             }
             "requestAddTile" -> {
                 // §032 Quick Connect. API 33+ позволяет приложению попросить
-                // систему показать prompt «Add L×Box to Quick Settings?».
+                // систему показать prompt «Add Kordon to Quick Settings?».
                 // На API < 33 возвращаем "unsupported" — Dart-сторона покажет
                 // текстовую инструкцию вместо кнопки.
                 requestAddQuickSettingsTile(result)

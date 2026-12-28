@@ -16,7 +16,7 @@ import '../parser/engine_test_setup.dart';
 // ядро цели и коды отчёта сборки. Тот же корпус гоняет лаунчер
 // (`core/contract_node_build_test.go`).
 
-/// Исходы, о которых сборка L×Box говорит строкой отчёта, а не кодом.
+/// Исходы, о которых сборка Kordon говорит строкой отчёта, а не кодом.
 const _linesOnly = {'source_detour_cycle', 'chain_detour_ring_detour'};
 
 void main() {
@@ -82,9 +82,9 @@ void main() {
           }
         }
         (keys as Map).forEach((k, v) {
-          // Группу из ссылок L×Box пишет своим видом — состав тот же.
+          // Группу из ссылок Kordon пишет своим видом — состав тот же.
           if (k == 'type' && v == 'selector') return;
-          // `default` есть только у селектора, а она у L×Box автовыбор.
+          // `default` есть только у селектора, а она у Kordon автовыбор.
           if (k == 'default' && got!['type'] == 'urltest') return;
           expect(got![k], v, reason: '$tag: $k');
         });

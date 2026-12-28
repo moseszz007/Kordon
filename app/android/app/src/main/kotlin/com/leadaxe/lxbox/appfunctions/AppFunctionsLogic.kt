@@ -11,9 +11,9 @@ object AppFunctionsLogic {
     const val SETTLE_TIMEOUT_MS = 15_000L
     const val POLL_INTERVAL_MS = 200L
 
-    const val MSG_DISABLED = "AI assistant control is turned off in L×Box settings."
-    const val MSG_NO_PERMISSION = "VPN permission is not granted. Open L×Box and connect once."
-    const val MSG_NO_CONFIG = "No configuration. Open L×Box and add a server."
+    const val MSG_DISABLED = "AI assistant control is turned off in Kordon settings."
+    const val MSG_NO_PERMISSION = "VPN permission is not granted. Open Kordon and connect once."
+    const val MSG_NO_CONFIG = "No configuration. Open Kordon and add a server."
 
     /// Идентификатор функции = `<FQN класса с объявлением>#<имя>` (так его
     /// строит appfunctions-compiler rc01, `AnnotatedAppFunction.getAppFunctionIdentifier`).

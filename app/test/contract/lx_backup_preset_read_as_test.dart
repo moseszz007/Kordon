@@ -80,7 +80,7 @@ void main() {
     expect(out['vars'], {'outbound': 'b'});
   });
 
-  test('своя ссылка L×Box не меняется', () {
+  test('своя ссылка Kordon не меняется', () {
     final r = _onlyPreset(parseLxBackup(
       _file([
         {

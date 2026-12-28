@@ -71,7 +71,7 @@ ConnectionTogglePlan planConnectionToggle(
     throw AssistantError(
       'source_off',
       'The source "${c.sourceName}" of this connection is turned off. '
-          'Turn it on in L×Box first.',
+          'Turn it on in Kordon first.',
     );
   }
   return ConnectionFlip(c);

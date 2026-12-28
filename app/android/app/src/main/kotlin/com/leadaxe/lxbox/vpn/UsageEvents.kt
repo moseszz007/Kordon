@@ -275,7 +275,7 @@ object UsageDeviceFacts {
     /// - `alwaysOn` — `VpnService.isAlwaysOn()` (API 29+): системный
     ///   «Always-on VPN» выбран на это приложение. Система отвечает «да»
     ///   только владельцу поднятого VPN, поэтому ключ есть лишь при поднятом
-    ///   туннеле L×Box ([ownVpnUp]); ниже API 29, без туннеля и при отказе
+    ///   туннеле Kordon ([ownVpnUp]); ниже API 29, без туннеля и при отказе
     ///   ключа нет.
     fun read(context: Context): Map<String, Any> {
         val out = HashMap<String, Any>()
@@ -300,7 +300,7 @@ object UsageDeviceFacts {
         } catch (_: Throwable) {}
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             try {
-                // Ответ достоверен только при поднятом туннеле L×Box: без него
+                // Ответ достоверен только при поднятом туннеле Kordon: без него
                 // система отвечает «нет» при любой настройке.
                 if (ownVpnUp(context)) out["alwaysOn"] = object : VpnService() {}.isAlwaysOn
             } catch (_: Throwable) {}

@@ -106,7 +106,7 @@ class AiDataCard extends StatelessWidget {
         AiDataKind.device => (
             Icons.phone_android_outlined,
             getLocalText.s("Device"),
-            getLocalText.s("Model, Android version, L×Box version, battery optimization."),
+            getLocalText.s("Model, Android version, Kordon version, battery optimization."),
           ),
         AiDataKind.network => (
             Icons.wifi_outlined,
@@ -150,7 +150,7 @@ class AiDataCard extends StatelessWidget {
           ),
       const SizedBox(height: 12),
       Wrap(spacing: 4, children: [
-        Text(getLocalText.s("I agree that this data is sent to and processed on the servers of L×Box and AI services."),
+        Text(getLocalText.s("I agree that this data is sent to and processed on the servers of Kordon and AI services."),
             style: small),
         InkWell(
           onTap: () => ul.UrlLauncher.open(

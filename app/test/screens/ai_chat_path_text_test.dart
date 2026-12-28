@@ -58,7 +58,7 @@ void main() {
 
   testWidgets('обе работают, пути разные', (tester) async {
     expect(await shown(tester), [
-      'L×Box server: connected · 0.4\u00A0s · via Direct',
+      'Kordon server: connected · 0.4\u00A0s · via Direct',
       'Google model: answers · 1.2\u00A0s · via Netherlands',
     ]);
   });
@@ -67,8 +67,8 @@ void main() {
     server = const AiServerProbe(ok: false, url: 'srv');
     paths['srv'] = const AiModelPath(AiPathKind.exit, exit: 'USA');
     expect(await shown(tester), [
-      'L×Box server: no connection · via USA',
-      'Google model: not checked, no connection to the L×Box server',
+      'Kordon server: no connection · via USA',
+      'Google model: not checked, no connection to the Kordon server',
     ]);
   });
 
@@ -78,7 +78,7 @@ void main() {
         ok: true, url: 'srv', took: Duration(seconds: 1), backup: true);
     paths['srv'] = const AiModelPath(AiPathKind.vpnOff);
     expect(await shown(tester, promo: true), [
-      'L×Box server: connected by the backup address · 1.0\u00A0s · without VPN',
+      'Kordon server: connected by the backup address · 1.0\u00A0s · without VPN',
     ]);
   });
 

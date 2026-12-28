@@ -95,7 +95,7 @@ void main() {
     });
 
     test('share: непустой payload резолвится и НЕ уводит с экрана', () {
-      final a = NudgeLinkAction.parse('lxbox://share:Смотри — L×Box https://x')!;
+      final a = NudgeLinkAction.parse('lxbox://share:Смотри — Kordon https://x')!;
       expect(a.action, 'share');
       expect(isResolvableNudgeAction(a), true);
       expect(isInPlaceNudgeAction(a), true);

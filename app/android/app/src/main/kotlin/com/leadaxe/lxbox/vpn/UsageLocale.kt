@@ -10,7 +10,7 @@ import java.util.Locale
 /// Статистика использования — язык и регион из настроек телефона (поля
 /// `sys_lang` и `region` шапки отчёта).
 ///
-/// Берётся первая локаль СИСТЕМЫ, а не приложения: L×Box сам ставит себе язык
+/// Берётся первая локаль СИСТЕМЫ, а не приложения: Kordon сам ставит себе язык
 /// через `LocaleManager.applicationLocales` (Android 13+), и тогда
 /// `Locale.getDefault()`, `LocaleList.getDefault()` и конфигурация приложения
 /// отдают язык приложения. Поэтому на 33+ — `LocaleManager.systemLocales`

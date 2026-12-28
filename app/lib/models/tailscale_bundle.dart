@@ -6,7 +6,7 @@ library;
 
 /// §449 — префикс hostname по умолчанию: по имени в админке tailnet видно, что
 /// устройство заведено из LxBox.
-const String kTailscaleHostnamePrefix = 'LxBox';
+const String kTailscaleHostnamePrefix = 'Kordon';
 
 /// §449 — потолок длины DNS-метки (`<hostname>.<tailnet>.ts.net`).
 const int kTailscaleHostnameMaxLength = 63;

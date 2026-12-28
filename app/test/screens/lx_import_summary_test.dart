@@ -16,7 +16,7 @@ LxBackupFile _file({
   List<LxServer> servers = const [],
 }) => LxBackupFile(
   version: 1,
-  exportedByApp: 'L×Box',
+  exportedByApp: 'Kordon',
   exportedByVersion: '2.25.12',
   exportedAt: '',
   directions: const [],

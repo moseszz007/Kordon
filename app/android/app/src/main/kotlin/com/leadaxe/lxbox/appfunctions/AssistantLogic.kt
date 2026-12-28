@@ -392,7 +392,7 @@ object AssistantLogic {
                 return "The check did not finish in time. Repeat it; if it times out again, switch to another exit."
         }
         if ("excluded_from_vpn" in findings) {
-            return "This app is excluded from the VPN, so its traffic bypasses L×Box. " +
+            return "This app is excluded from the VPN, so its traffic bypasses Kordon. " +
                 "Change the app list in the VPN settings if it should go through the VPN."
         }
         if (blocked) return "A routing rule blocks this address."
@@ -406,10 +406,10 @@ object AssistantLogic {
                 fakeIp -> "Cached DNS answers do not match. Restart the VPN and repeat the check."
                 // Не дошёл запрос к самому DNS-серверу — выход тут ни при чём.
                 dnsServer.isNotEmpty() ->
-                    "The DNS server \"$dnsServer\" does not respond. Check the DNS servers in L×Box."
-                else -> "The name does not resolve. Check the DNS servers in L×Box or try another exit."
+                    "The DNS server \"$dnsServer\" does not respond. Check the DNS servers in Kordon."
+                else -> "The name does not resolve. Check the DNS servers in Kordon or try another exit."
             }
-            STAGE_ROUTE -> "Routing failed for this address. Check the routing rules in L×Box."
+            STAGE_ROUTE -> "Routing failed for this address. Check the routing rules in Kordon."
             STAGE_TUNNEL, STAGE_CONNECT -> when {
                 "reality_not_recognized" in findings ->
                     "The exit server does not accept the connection settings. Update the subscription or switch to another exit."
@@ -497,9 +497,9 @@ object AssistantLogic {
     /// Предел одного вызова `assistantCall`.
     const val BRIDGE_CALL_TIMEOUT_MS = 30_000L
 
-    const val MSG_APP_NOT_OPEN = "L×Box is not open. Open the app and repeat."
-    const val MSG_BRIDGE_TIMEOUT = "L×Box did not answer in time. Repeat the request."
-    const val MSG_BRIDGE_BAD_REPLY = "L×Box returned an unexpected answer."
+    const val MSG_APP_NOT_OPEN = "Kordon is not open. Open the app and repeat."
+    const val MSG_BRIDGE_TIMEOUT = "Kordon did not answer in time. Repeat the request."
+    const val MSG_BRIDGE_BAD_REPLY = "Kordon returned an unexpected answer."
 
     /// Ответ шлюза: `status` — как HTTP-код обработчика, `body` — JSON строкой.
     data class ApiResult(val status: Int, val body: String)

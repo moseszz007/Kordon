@@ -12,7 +12,7 @@ import com.leadaxe.lxbox.vpn.BoxVpnService
 import com.leadaxe.lxbox.vpn.TunnelState
 import com.leadaxe.lxbox.vpn.VpnStatus
 
-/// §047 Шаг 2 — setting-плагин (Locale/Tasker «Action → Plugin → L×Box»).
+/// §047 Шаг 2 — setting-плагин (Locale/Tasker «Action → Plugin → Kordon»).
 ///
 /// Host (Tasker) шлёт `FIRE_SETTING` + `EXTRA_BUNDLE` (наш JSON-конфиг,
 /// собранный в [LocaleSettingEditActivity]). Парсим → исполняем команду через

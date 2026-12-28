@@ -32,8 +32,8 @@ import kotlinx.coroutines.delay
 ///
 /// Моста нет (окно закрыто, движка нет, окно заморожено и не подтвердило
 /// получение) или Dart ответил `503 not_ready`: один раз пробуем открыть окно
-/// L×Box и ждём до [AssistantLogic.BRIDGE_WAIT_MS]; не дождались — уведомление
-/// «Open L×Box…» и [AssistantError.APP_NOT_OPEN].
+/// Kordon и ждём до [AssistantLogic.BRIDGE_WAIT_MS]; не дождались — уведомление
+/// «Open Kordon…» и [AssistantError.APP_NOT_OPEN].
 object AssistantBridge {
     private const val TAG = "AssistantBridge"
     private const val METHOD = "assistantCall"
@@ -94,7 +94,7 @@ object AssistantBridge {
         }
     }
 
-    /// Открыть окно L×Box. Android может запретить запуск из фона (иногда
+    /// Открыть окно Kordon. Android может запретить запуск из фона (иногда
     /// молча) — тогда просто ждём и сдаёмся по таймауту.
     private fun openApp(ctx: Context) {
         runCatching {
@@ -108,7 +108,7 @@ object AssistantBridge {
             .addCategory(Intent.CATEGORY_LAUNCHER)
             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 
-    /// Уведомление «Open L×Box to let the assistant continue»; тап открывает
+    /// Уведомление «Open Kordon to let the assistant continue»; тап открывает
     /// окно. Нет разрешения на уведомления — молча пропускаем.
     private fun notifyOpenApp(ctx: Context) {
         runCatching {

@@ -1509,7 +1509,7 @@ class SettingsStorage {
 
   /// Backup: глубокая копия всего `lxbox_settings.json` для export'а через
   /// [BackupService]. То же, что [dumpCache], кроме стека TUN: файл может
-  /// открыть L×Box на ядре 1.14, а оно значения `go` не знает (815).
+  /// открыть Kordon на ядре 1.14, а оно значения `go` не знает (815).
   static Future<Map<String, dynamic>> exportRaw() async {
     final doc = await dumpCache();
     exportTunStackIn(doc);

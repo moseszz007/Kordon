@@ -40,7 +40,7 @@ class CommunityServersLoader {
   static const enabled = false;
 
   static const manifestUrl =
-      'https://raw.githubusercontent.com/Leadaxe/LxBox/main/public-servers-manifest.json';
+      'https://raw.githubusercontent.com/moseszz007/Kordon/main/public-servers-manifest.json';
   static const _timeout = Duration(seconds: 5);
 
   static CommunityManifest? _cached;

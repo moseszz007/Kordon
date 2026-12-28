@@ -779,7 +779,7 @@ class _SubscriptionsScreenState extends State<SubscriptionsScreen> {
     );
   }
 
-  /// Ссылка L×Box, которую понимает вставка: подписка, сервер или правила.
+  /// Ссылка Kordon, которую понимает вставка: подписка, сервер или правила.
   bool _isLxboxLink(String text) =>
       isLxboxServerLink(text) || isRulesLink(text);
 

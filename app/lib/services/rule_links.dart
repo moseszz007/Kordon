@@ -270,7 +270,7 @@ class RulesDownload {
         text = utf8.decode(buf.takeBytes());
       } on FormatException {
         throw const RulesLinkException(
-            'Not a valid JSON file. Make sure you picked a LxBox rules file.');
+            'Not a valid JSON file. Make sure you picked a Kordon rules file.');
       }
       if (!_done.isCompleted) _done.complete(text);
     } catch (e) {

@@ -7,7 +7,7 @@
 [![Version](https://img.shields.io/github/v/release/moseszz007/Kordon?label=version)](https://github.com/moseszz007/Kordon/releases)
 [![Dart](https://img.shields.io/badge/Dart-3.11%2B-blue)](https://dart.dev/)
 
-> **Kordon** is a rebranded fork of LxBox: embedded Telegram WS Proxy, embedded WarpScout with MASQUE H2 SNI checker, Kordon green theme, and application id `com.moseszz007.kordon`.
+> **Kordon** — free, open-source VPN and proxy client for Android with an embedded Telegram WS Proxy, an embedded WarpScout with a MASQUE H2 SNI checker, automatic selection of the working connection, and application id `com.moseszz007.kordon`.
 
 **One button for a beginner, nearly limitless options for an expert.**
 
@@ -29,12 +29,10 @@ Experienced users get full control over their network traffic:
 - fine-grained DNS control;
 - tools for analysing and profiling network traffic.
 
-How deep you go into the settings is up to you. No ads, no third-party analytics, no Kordon account; optional usage statistics, asked once at first run (ticked in the Google Play and GitHub versions, unticked in the F-Droid version) and can be turned off any time.
-English and Russian UI.
+How deep you go into the settings is up to you. No ads, no third-party analytics, no Kordon account.
+English, Russian and Chinese UI.
 
 <p align="center">
-  <a href="https://f-droid.org/en/packages/com.leadaxe.lxbox/"><img src="https://f-droid.org/badge/get-it-on.png" alt="Get Kordon on F-Droid" height="80"></a>
-  <a href="https://play.google.com/store/apps/details?id=com.leadaxe.lxbox"><img src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" alt="Get Kordon on Google Play" height="80"></a>
   <a href="https://github.com/moseszz007/Kordon/releases/latest"><img src="docs/badges/get-it-on-github.png" alt="Download Kordon APK from GitHub" height="80"></a>
 </p>
 
@@ -96,9 +94,7 @@ projects whose work its own sing-box fork includes (as of November 2026).
 generates the WireGuard or MASQUE keys on the device. The private key never leaves the
 phone. WARP+ license keys are supported.
 
-**Where can I download it?** [GitHub Releases](https://github.com/moseszz007/Kordon/releases/latest),
-[F-Droid](https://f-droid.org/en/packages/com.leadaxe.lxbox/) and
-[Google Play](https://play.google.com/store/apps/details?id=com.leadaxe.lxbox).
+**Where can I download it?** [GitHub Releases](https://github.com/moseszz007/Kordon/releases/latest).
 
 ---
 

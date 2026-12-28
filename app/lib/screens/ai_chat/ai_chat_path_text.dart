@@ -35,7 +35,7 @@ String aiNoLinkText(String name, AiModelPath? p) => switch (p?.kind) {
       AiPathKind.direct =>
         getLocalText.s("No connection to %s directly, without the VPN. A routing rule says so: choose a Direction in it.", name),
       AiPathKind.outside =>
-        getLocalText.s("No connection to %s directly, without the VPN. The VPN does not carry L×Box now: check the VPN mode and the app list.", name),
+        getLocalText.s("No connection to %s directly, without the VPN. The VPN does not carry Kordon now: check the VPN mode and the app list.", name),
       AiPathKind.vpnOff =>
         getLocalText.s("No connection to %s. Try turning on the VPN.", name),
       AiPathKind.blocked => getLocalText.s("A routing rule blocks %s.", name),
@@ -50,7 +50,7 @@ String aiNoLinkAdvice(AiModelPath p) => switch (p.kind) {
       AiPathKind.direct =>
         getLocalText.s("A routing rule sends it past the VPN: choose a Direction in it."),
       AiPathKind.outside =>
-        getLocalText.s("The VPN does not carry L×Box now: check the VPN mode and the app list."),
+        getLocalText.s("The VPN does not carry Kordon now: check the VPN mode and the app list."),
       AiPathKind.vpnOff => getLocalText.s("Try turning on the VPN."),
       AiPathKind.blocked => getLocalText.s("Change the routing rule."),
     };
@@ -85,7 +85,7 @@ AiPathOpen? aiPathOpen(AiModelPath? p) {
   };
 }
 
-/// Строки «Проверить»: сервер L×Box и, со своей моделью, она сама.
+/// Строки «Проверить»: сервер Kordon и, со своей моделью, она сама.
 class AiLinkCheckView extends StatelessWidget {
   const AiLinkCheckView({
     super.key,
@@ -115,23 +115,23 @@ class AiLinkCheckView extends StatelessWidget {
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           if (check.running || server != null)
             server == null
-                ? _line(context, null, getLocalText.s("L×Box server: checking…"))
+                ? _line(context, null, getLocalText.s("Kordon server: checking…"))
                 : _line(
                     context,
                     server.ok,
                     [
                       !server.ok
-                          ? getLocalText.s("L×Box server: no connection")
+                          ? getLocalText.s("Kordon server: no connection")
                           : server.backup
-                              ? getLocalText.s("L×Box server: connected by the backup address")
-                              : getLocalText.s("L×Box server: connected"),
+                              ? getLocalText.s("Kordon server: connected by the backup address")
+                              : getLocalText.s("Kordon server: connected"),
                       if (server.ok) _sec(server.took),
                       if (check.serverPath case final p?) aiPathVia(p),
                     ].join(' · ')),
           if (check.withModel && server != null)
             if (!server.ok)
               _line(context, false,
-                  getLocalText.s("%s: not checked, no connection to the L×Box server", m),
+                  getLocalText.s("%s: not checked, no connection to the Kordon server", m),
                   skipped: true)
             else if (model == null)
               _line(context, null, getLocalText.s("%s: checking…", m))

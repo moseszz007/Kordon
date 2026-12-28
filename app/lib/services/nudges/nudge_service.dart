@@ -208,7 +208,7 @@ class NudgeService {
 
   /// Прод-канал — main. Для проверки кампании до публикации можно собрать
   /// тестовый APK с override'ом:
-  /// `--dart-define=LXBOX_NUDGES_URL=https://raw.githubusercontent.com/Leadaxe/LxBox/develop/app/assets/nudges.test.json`
+  /// `--dart-define=LXBOX_NUDGES_URL=https://raw.githubusercontent.com/moseszz007/Kordon/develop/app/assets/nudges.test.json`
   ///
   /// §422 — до этого лента жила в `docs/support.json`; версии ≤ 2.22.0 читают
   /// тот путь, после удаления файла получают 404 и живут на своём кэше.
@@ -218,7 +218,7 @@ class NudgeService {
   static const _url = String.fromEnvironment(
     'LXBOX_NUDGES_URL',
     defaultValue:
-        'https://raw.githubusercontent.com/Leadaxe/LxBox/main/app/assets/nudges.json',
+        'https://raw.githubusercontent.com/moseszz007/Kordon/main/app/assets/nudges.json',
   );
   static const _httpTimeout = Duration(seconds: 10);
 

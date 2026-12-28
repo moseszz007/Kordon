@@ -83,7 +83,7 @@ class AiChatSettingsScreen extends StatelessWidget {
           subtitle: code == null
               ? chat.hasPromo
                   ? null
-                  : Text(getLocalText.s("The code comes from the L×Box developer."))
+                  : Text(getLocalText.s("The code comes from the Kordon developer."))
               : Text(code),
           secondary: code == null ? null : _copyButton(context, code),
         ),

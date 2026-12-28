@@ -117,7 +117,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: Text(getLocalText.s("Report this answer?")),
-        content: Text(getLocalText.s("The answer and your question will be sent to the L×Box developer.")),
+        content: Text(getLocalText.s("The answer and your question will be sent to the Kordon developer.")),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(ctx).pop(false),
@@ -462,7 +462,7 @@ class _AiChatScreenState extends State<AiChatScreen> {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 4, 14, 10),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
-          Text(getLocalText.s("Messages are sent to L×Box servers and AI services."),
+          Text(getLocalText.s("Messages are sent to Kordon servers and AI services."),
               textAlign: TextAlign.center, style: small),
           if (used != null && !_chat.ownOn)
             Text(getLocalText.s("Limit used: %d%%", used),

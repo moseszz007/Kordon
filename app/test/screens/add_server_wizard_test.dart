@@ -271,7 +271,7 @@ void main() {
       expect(node.body['auth_key'], 'tskey-auth-secret');
       // §449 — Hostname приходит с дефолтом; в тестах модель устройства пуста
       // (`SubscriptionIdentity.init` не звался), отсюда голый префикс.
-      expect(node.body['hostname'], 'LxBox');
+      expect(node.body['hostname'], 'Kordon');
       // Пустые поля и выключенные тумблеры в тело не пишутся.
       expect(node.body.containsKey('control_url'), isFalse);
       expect(node.body.containsKey('ephemeral'), isFalse);
@@ -282,11 +282,11 @@ void main() {
       expect(us.rawBody, contains('"auth_key":"tskey-auth-secret"'));
     });
 
-    testWidgets('§449 Hostname с дефолтом LxBox, стирание возвращает пустое тело',
+    testWidgets('§449 Hostname с дефолтом Kordon, стирание возвращает пустое тело',
         (tester) async {
       final c = await openTailscale(tester);
       // Поле открывается заполненным — юзер видит имя до создания узла.
-      expect(find.text('LxBox'), findsOneWidget);
+      expect(find.text('Kordon'), findsOneWidget);
 
       await tester.enterText(field(0), '🪢 Wiped');
       await tester.enterText(field(1), 'tskey-auth-w');

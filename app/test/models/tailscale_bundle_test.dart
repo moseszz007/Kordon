@@ -7,31 +7,31 @@ import 'package:lxbox/models/tailscale_bundle.dart';
 void main() {
   group('§449 — hostname по умолчанию', () {
     test('модель как есть → префикс и нижний регистр через дефисы', () {
-      expect(defaultTailscaleHostname('Pixel 7 Pro'), 'LxBox-pixel-7-pro');
-      expect(defaultTailscaleHostname('CPH2411'), 'LxBox-cph2411');
+      expect(defaultTailscaleHostname('Pixel 7 Pro'), 'Kordon-pixel-7-pro');
+      expect(defaultTailscaleHostname('CPH2411'), 'Kordon-cph2411');
     });
 
     test('подчёркивания и серии разделителей схлопываются', () {
       expect(defaultTailscaleHostname('sdk_gphone64_arm64'),
-          'LxBox-sdk-gphone64-arm64');
+          'Kordon-sdk-gphone64-arm64');
       expect(defaultTailscaleHostname('Galaxy   S24  Ultra'),
-          'LxBox-galaxy-s24-ultra');
+          'Kordon-galaxy-s24-ultra');
     });
 
     test('края очищаются', () {
-      expect(defaultTailscaleHostname(' -Nexus 5X- '), 'LxBox-nexus-5x');
+      expect(defaultTailscaleHostname(' -Nexus 5X- '), 'Kordon-nexus-5x');
     });
 
     test('модель без латиницы и цифр схлопывается целиком → голый префикс', () {
-      expect(defaultTailscaleHostname('Телефон'), 'LxBox');
-      expect(defaultTailscaleHostname('📱'), 'LxBox');
-      expect(defaultTailscaleHostname('___'), 'LxBox');
+      expect(defaultTailscaleHostname('Телефон'), 'Kordon');
+      expect(defaultTailscaleHostname('📱'), 'Kordon');
+      expect(defaultTailscaleHostname('___'), 'Kordon');
     });
 
     test('длинная модель обрезается в DNS-метку без хвостового дефиса', () {
       final name = defaultTailscaleHostname('a' * 100);
       expect(name.length, kTailscaleHostnameMaxLength);
-      expect(name.startsWith('LxBox-a'), isTrue);
+      expect(name.startsWith('Kordon-a'), isTrue);
 
       // Обрезка пришлась на разделитель — дефис на конце не остаётся.
       final onBoundary = defaultTailscaleHostname('${'b' * 56} tail');
