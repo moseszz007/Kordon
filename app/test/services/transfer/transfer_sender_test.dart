@@ -31,9 +31,9 @@ void main() {
           TransferSendStatus.expired);
       expect(transferResultForResponse(413, '').status,
           TransferSendStatus.tooLarge);
-      final invalid = transferResultForResponse(422, ' Not a LxBox backup ');
+      final invalid = transferResultForResponse(422, ' Not a Kordon backup ');
       expect(invalid.status, TransferSendStatus.invalid);
-      expect(invalid.detail, 'Not a LxBox backup');
+      expect(invalid.detail, 'Not a Kordon backup');
       expect(transferResultForResponse(503, 'busy').status,
           TransferSendStatus.busy);
       final other = transferResultForResponse(500, '');

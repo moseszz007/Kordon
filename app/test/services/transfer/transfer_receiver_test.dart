@@ -138,7 +138,7 @@ void main() {
     final env = await sealTransferEnvelope(utf8.encode('{"app":"other"}'), rx.key);
     final r = await _post(rx.port, env);
     expect(r.status, 422);
-    expect(r.body, contains('Not a LxBox backup'));
+    expect(r.body, contains('Not a Kordon backup'));
     expect(rx.problem.value, isA<TransferInvalidBackup>());
     expect(rx.isClosed, isFalse);
   });

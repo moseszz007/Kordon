@@ -551,13 +551,14 @@ mixin _FolderOpsMixin on ChangeNotifier {
   /// [baseTag] or ` 2`, ` 3`… when the tag is taken anywhere in the server
   /// list; [uriFor] renders the node with that tag. Target folder: the one with
   /// [folderId] (an earlier add of the same run, `Try again`), else a NEW
-  /// folder [kQuickStartFolderName] with the auto-select view — ` 2`, ` 3`…
-  /// when the name is taken by a folder, a group name or a node tag. Existing
-  /// folders, the user's `WARP` included, are never touched.
+  /// folder [folderName] (default [kQuickStartFolderName]) with the auto-select
+  /// view — ` 2`, ` 3`… when the name is taken by a folder, a group name or a
+  /// node tag. Existing folders, the user's `WARP` included, are never touched.
   Future<({String folderId, String folderName, List<String> tags})>
       addWarpQuickStartNodes(
     List<({String baseTag, String Function(String tag) uriFor})> nodes, {
     String? folderId,
+    String folderName = kQuickStartFolderName,
   }) async {
     // Disabled folder members count too: enabling one later must not clash.
     final taken = <String>{};
@@ -607,9 +608,9 @@ mixin _FolderOpsMixin on ChangeNotifier {
         for (final l in _lists())
           if (l is FolderServers) l.name,
       };
-      var name = kQuickStartFolderName;
+      var name = folderName;
       for (var i = 2; names.contains(name); i++) {
-        name = '$kQuickStartFolderName $i';
+        name = '$folderName $i';
       }
       folder = FolderServers(
         id: newUuidV4(),

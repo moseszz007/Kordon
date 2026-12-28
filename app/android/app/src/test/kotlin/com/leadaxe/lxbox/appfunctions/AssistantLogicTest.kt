@@ -215,7 +215,7 @@ class AssistantLogicTest {
         assertEquals("The VPN is off. Start it and repeat the check.", adv("vpn_off"))
         assertEquals("A routing rule blocks this address.", adv("failed", "route", blocked = true))
         assertEquals(
-            "The name does not resolve. Check the DNS servers in L×Box or try another exit.",
+            "The name does not resolve. Check the DNS servers in Kordon or try another exit.",
             adv("failed", "dns"),
         )
         assertEquals("The exit server does not respond. Switch to another exit.", adv("failed", "tunnel"))
@@ -260,7 +260,7 @@ class AssistantLogicTest {
         assertEquals("dns", f.stageClass)
         assertEquals("google_dot", f.dnsServer)
         val advice = AssistantLogic.advice("failed", f.stageClass, emptyList(), 0, false, false, f.dnsServer)
-        assertEquals("The DNS server \"google_dot\" does not respond. Check the DNS servers in L×Box.", advice)
+        assertEquals("The DNS server \"google_dot\" does not respond. Check the DNS servers in Kordon.", advice)
         assertFalse(advice.contains("exit"))
     }
 

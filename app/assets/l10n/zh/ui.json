@@ -9349,6 +9349,18 @@
   "SNI results": {
     "value": "SNI 结果"
   },
+  "Add all working to servers": {
+    "value": "将所有可用项添加到服务器"
+  },
+  "Add automatically after scan": {
+    "value": "扫描后自动添加"
+  },
+  "No working SNI to add": {
+    "value": "没有可添加的可用 SNI"
+  },
+  "Added to servers: %d": {
+    "value": "已添加到服务器：%d"
+  },
   "0 means auto": {
     "value": "0 表示自动"
   },

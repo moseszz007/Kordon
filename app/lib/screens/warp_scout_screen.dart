@@ -84,6 +84,9 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
   Map<String, dynamic> _status = const {};
   bool _starting = false;
   bool _sniMode = false;
+  bool _autoAddSni = false;
+  bool _addingAllSnis = false;
+  String _autoAddedSig = '';
   String? _adding;
   String _preset = 'standard';
   String _protocol = 'awg31';
@@ -180,6 +183,7 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
         _masqueSni.text = (m['masqueSni'] ?? '').toString();
         _masqueAttempts.text = (m['masqueAttempts'] ?? '3').toString();
         _sniMode = m['sniMode'] == true;
+        _autoAddSni = m['autoAddSni'] == true;
         final snis = m['snis'];
         if (snis is List && snis.isNotEmpty) {
           _selectedSnis
@@ -203,6 +207,7 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
       final m = _formMap();
       m['preset'] = _preset;
       m['sniMode'] = _sniMode;
+      m['autoAddSni'] = _autoAddSni;
       m['snis'] = _selectedSnis.toList();
       await prefs.setString(_formKey, jsonEncode(m));
     } catch (_) {}
@@ -266,6 +271,7 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
       setState(() => _status = m);
       if (m['has_result'] == true && m['state'] == 'done') {
         unawaited(_saveResult(m));
+        if (_sniMode && _autoAddSni) unawaited(_maybeAutoAddSni(m));
       }
     } catch (_) {}
   }
@@ -280,7 +286,10 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
       _toast(getLocalText.s("Select at least one SNI"));
       return;
     }
-    setState(() => _starting = true);
+    setState(() {
+      _starting = true;
+      if (_sniMode) _autoAddedSig = '';
+    });
     await _saveForm();
     try {
       final raw = _sniMode
@@ -305,6 +314,105 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(text)));
+  }
+
+  /// SNI scan results that reached Cloudflare WARP (the best working node's
+  /// endpoint is in `best_ip` / `best_port`).
+  List<Map<String, dynamic>> _workingSniResults(Map<String, dynamic> status) {
+    final raw = (status['sni_results'] as List?) ?? const [];
+    final out = <Map<String, dynamic>>[];
+    for (final e in raw) {
+      if (e is! Map) continue;
+      final m = e.cast<String, dynamic>();
+      if (m['ok'] != true) continue;
+      if (((m['working'] as num?)?.toInt() ?? 0) <= 0) continue;
+      final sni = (m['sni'] ?? '').toString().trim();
+      final ip = (m['best_ip'] ?? '').toString().trim();
+      final port = (m['best_port'] ?? '').toString().trim();
+      if (sni.isEmpty || ip.isEmpty || port.isEmpty) continue;
+      out.add(m);
+    }
+    return out;
+  }
+
+  String _sniSig(List<Map<String, dynamic>> working) => [
+        for (final m in working)
+          '${m['sni']}|${m['best_ip']}:${m['best_port']}|${m['working']}',
+      ].join(',');
+
+  Future<void> _maybeAutoAddSni(Map<String, dynamic> status) async {
+    if (!_autoAddSni || _addingAllSnis || _adding != null || _running) return;
+    final working = _workingSniResults(status);
+    if (working.isEmpty) return;
+    final sig = _sniSig(working);
+    if (sig == _autoAddedSig) return;
+    _autoAddedSig = sig;
+    await _addWorkingSnis(working);
+  }
+
+  Future<void> _addAllWorkingSnis() async {
+    if (_addingAllSnis || _adding != null) return;
+    final working = _workingSniResults(_status);
+    if (working.isEmpty) {
+      _toast(getLocalText.s("No working SNI to add"));
+      return;
+    }
+    await _addWorkingSnis(working);
+  }
+
+  Future<void> _addWorkingSnis(List<Map<String, dynamic>> working) async {
+    if (_addingAllSnis) return;
+    setState(() => _addingAllSnis = true);
+    try {
+      final nodes = <({String baseTag, String Function(String tag) uriFor})>[];
+      final seen = <String>{};
+      for (final m in working) {
+        final sni = (m['sni'] ?? '').toString().trim();
+        final ip = (m['best_ip'] ?? '').toString().trim();
+        final port = (m['best_port'] ?? '').toString().trim();
+        if (sni.isEmpty || ip.isEmpty || port.isEmpty) continue;
+        if (!seen.add('$ip:$port|$sni')) continue;
+        final raw = await _vpn.config(ip, port,
+            options: _optionsJson(protocol: 'masque-h2', masqueSni: sni));
+        final res = raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
+        if (res == null || res['ok'] != true) continue;
+        final cfg = (res['config'] ?? '').toString().trim();
+        if (cfg.isEmpty) continue;
+        nodes.add((
+          baseTag: 'Kordon $sni',
+          uriFor: (tag) {
+            try {
+              final obj = jsonDecode(cfg) as Map<String, dynamic>;
+              obj['tag'] = tag;
+              return jsonEncode(obj);
+            } catch (_) {
+              return cfg;
+            }
+          },
+        ));
+      }
+      if (nodes.isEmpty) {
+        if (mounted) _toast(getLocalText.s("WarpScout config failed"));
+        return;
+      }
+      final r = await widget.subController
+          .addWarpQuickStartNodes(nodes, folderName: 'WarpScout');
+      await regenerateSourcesConfig(widget.subController, widget.homeController);
+      if (widget.homeController.state.tunnelUp) {
+        await widget.homeController.switchNode(r.folderName);
+      }
+      if (!mounted) return;
+      final addErr = widget.subController.lastError;
+      if (addErr != null) {
+        _toast(addErr.render());
+        return;
+      }
+      _toast(getLocalText.s("Added to servers: %d", r.tags.length));
+    } catch (e) {
+      if (mounted) _toast(e.toString());
+    } finally {
+      if (mounted) setState(() => _addingAllSnis = false);
+    }
   }
 
   Future<void> _addEndpoint(String ip, String port, String label,
@@ -725,6 +833,17 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
               ),
           ],
         ),
+        SwitchListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text(getLocalText.s("Add automatically after scan")),
+          value: _autoAddSni,
+          onChanged: _running
+              ? null
+              : (v) {
+                  setState(() => _autoAddSni = v);
+                  unawaited(_saveForm());
+                },
+        ),
       ],
     );
   }
@@ -733,6 +852,7 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
     final results =
         (_status['sni_results'] as List?)?.cast<dynamic>() ?? const [];
     if (results.isEmpty) return const SizedBox.shrink();
+    final working = _workingSniResults(_status);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -740,6 +860,25 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
         Text(getLocalText.s("SNI results"),
             style: Theme.of(context).textTheme.titleMedium),
         const SizedBox(height: 4),
+        if (working.isNotEmpty) ...[
+          SizedBox(
+            width: double.infinity,
+            child: FilledButton.icon(
+              onPressed: _addingAllSnis || _running
+                  ? null
+                  : () => unawaited(_addAllWorkingSnis()),
+              icon: _addingAllSnis
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.playlist_add_check),
+              label: Text(getLocalText.s("Add all working to servers")),
+            ),
+          ),
+          const SizedBox(height: 8),
+        ],
         for (final raw in results)
           if (raw is Map)
             Builder(builder: (context) {

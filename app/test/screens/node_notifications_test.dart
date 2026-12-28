@@ -407,7 +407,7 @@ void main() {
       final url = contractWarningDocUrl('tls_insecure');
       expect(
           url,
-          'https://github.com/Leadaxe/LxBox/blob/main/docs/contract/'
+          'https://github.com/moseszz007/Kordon/blob/main/docs/contract/'
           'warnings.md#tls_insecure');
     });
   });
