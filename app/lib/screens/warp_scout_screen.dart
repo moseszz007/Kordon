@@ -7,8 +7,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../controllers/home_controller.dart';
 import '../controllers/subscription_controller.dart';
+import '../models/direction.dart';
 import '../models/server_list.dart';
+import '../services/direction_mutations.dart';
 import '../services/l10n/locale_controller.dart';
+import '../services/pending_group_picks.dart';
+import '../services/settings_storage.dart';
 import '../services/subscription/auto_updater.dart';
 import '../services/warpscout_service.dart';
 import '../widgets/safe_bottom.dart';
@@ -60,6 +64,8 @@ class WarpScoutScreen extends StatefulWidget {
 class _WarpScoutScreenState extends State<WarpScoutScreen> {
   final _vpn = WarpScoutService();
   final Set<String> _selectedSnis = Set<String>.from(_sniDomains);
+  final Set<String> _customSnis = <String>{};
+  final _customSni = TextEditingController();
   final _port = TextEditingController();
   final _timeout = TextEditingController(text: '2');
   final _jobs = TextEditingController(text: '10');
@@ -118,6 +124,7 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
         _awgI1,
         _masqueSni,
         _masqueAttempts,
+        _customSni,
       ];
 
   @override
@@ -184,11 +191,23 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
         _masqueAttempts.text = (m['masqueAttempts'] ?? '3').toString();
         _sniMode = m['sniMode'] == true;
         _autoAddSni = m['autoAddSni'] == true;
+        final customs = m['customSnis'];
+        if (customs is List) {
+          for (final e in customs) {
+            final d = _normalizeSniDomain(e.toString());
+            if (_isValidSniDomain(d) && !_sniDomains.contains(d)) {
+              _customSnis.add(d);
+            }
+          }
+        }
         final snis = m['snis'];
         if (snis is List && snis.isNotEmpty) {
+          final known = _allSniDomains.toSet();
           _selectedSnis
             ..clear()
-            ..addAll(snis.map((e) => e.toString()).where(_sniDomains.contains));
+            ..addAll(snis
+                .map((e) => _normalizeSniDomain(e.toString()))
+                .where(known.contains));
         }
       }
       final savedResult = prefs.getString(_resultKey);
@@ -208,6 +227,7 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
       m['preset'] = _preset;
       m['sniMode'] = _sniMode;
       m['autoAddSni'] = _autoAddSni;
+      m['customSnis'] = _customSnis.toList();
       m['snis'] = _selectedSnis.toList();
       await prefs.setString(_formKey, jsonEncode(m));
     } catch (_) {}
@@ -259,6 +279,67 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
 
   String _optionsJson({String? protocol, String? masqueSni}) =>
       jsonEncode(_formMap(protocol: protocol, masqueSni: masqueSni));
+
+  List<String> get _allSniDomains => [
+        ..._sniDomains,
+        ..._customSnis.where((d) => !_sniDomains.contains(d)),
+      ];
+
+  String _normalizeSniDomain(String raw) {
+    var d = raw.trim().toLowerCase();
+    final scheme = d.indexOf('://');
+    if (scheme >= 0) d = d.substring(scheme + 3);
+    final slash = d.indexOf('/');
+    if (slash >= 0) d = d.substring(0, slash);
+    final colon = d.indexOf(':');
+    if (colon >= 0) d = d.substring(0, colon);
+    d = d.replaceAll(RegExp(r'\s+'), '');
+    while (d.endsWith('.')) {
+      d = d.substring(0, d.length - 1);
+    }
+    return d;
+  }
+
+  bool _isValidSniDomain(String d) =>
+      d.isNotEmpty &&
+      d.length <= 253 &&
+      d.contains('.') &&
+      !d.startsWith('.') &&
+      !d.contains('..') &&
+      RegExp(r'^[a-z0-9.-]+$').hasMatch(d);
+
+  void _addCustomSni() {
+    if (_running) return;
+    final d = _normalizeSniDomain(_customSni.text);
+    if (!_isValidSniDomain(d)) {
+      _toast(getLocalText.s("Enter a domain"));
+      return;
+    }
+    setState(() {
+      if (!_sniDomains.contains(d)) _customSnis.add(d);
+      _selectedSnis.add(d);
+      _customSni.clear();
+    });
+    unawaited(_saveForm());
+  }
+
+  void _removeCustomSni(String d) {
+    if (_running) return;
+    setState(() {
+      _customSnis.remove(d);
+      _selectedSnis.remove(d);
+    });
+    unawaited(_saveForm());
+  }
+
+  /// Direction of the Home dropdown where the auto-select WarpScout group
+  /// should be picked (current one, or the saved one when the tunnel is down).
+  Future<String> _targetDirection() async {
+    final sel = widget.homeController.state.selectedGroup;
+    if (sel != null && sel.isNotEmpty) return sel;
+    final saved = await SettingsStorage.getHomeDirection();
+    return saved.isEmpty ? 'vpn-1' : saved;
+  }
 
   Future<void> _refresh() async {
     try {
@@ -395,18 +476,41 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
         if (mounted) _toast(getLocalText.s("WarpScout config failed"));
         return;
       }
-      final r = await widget.subController
-          .addWarpQuickStartNodes(nodes, folderName: 'WarpScout');
-      await regenerateSourcesConfig(widget.subController, widget.homeController);
-      if (widget.homeController.state.tunnelUp) {
-        await widget.homeController.switchNode(r.folderName);
-      }
-      if (!mounted) return;
+      // Plain servers (not a folder group): they take part in the Direction's
+      // auto-select twin <direction>-auto — the "Auto" option on Home that
+      // picks the working server by itself.
+      final r = await widget.subController.addWarpQuickStartServers(nodes);
       final addErr = widget.subController.lastError;
       if (addErr != null) {
-        _toast(addErr.render());
+        if (mounted) _toast(addErr.render());
         return;
       }
+      final direction = await _targetDirection();
+      final autoTag = '$direction-auto';
+      // Turn the Direction's "Auto" option on when it was off, so it exists.
+      try {
+        final dirs = await SettingsStorage.getDirections();
+        final i = dirs.indexWhere((d) => d.tag == direction);
+        if (i >= 0 && dirs[i].auto == null) {
+          await DirectionMutations.update(
+            dirs[i].copyWith(auto: const DirectionAuto(mode: kNewAutoMode)),
+            widget.subController,
+          );
+        }
+      } catch (_) {}
+      await regenerateSourcesConfig(widget.subController, widget.homeController);
+      // Pick "Auto" in the Direction: with the tunnel down the pick is applied
+      // when the core starts, with the tunnel up switch live (retry while the
+      // core reloads the config).
+      await PendingGroupPicks.picked(direction, autoTag);
+      if (widget.homeController.state.tunnelUp) {
+        for (var i = 0; i < 4; i++) {
+          if (await widget.homeController.switchNode(autoTag)) break;
+          if (!widget.homeController.state.tunnelUp) break;
+          await Future<void>.delayed(const Duration(milliseconds: 600));
+        }
+      }
+      if (!mounted) return;
       _toast(getLocalText.s("Added to servers: %d", r.tags.length));
     } catch (e) {
       if (mounted) _toast(e.toString());
@@ -810,14 +914,14 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(getLocalText.s("Russian SNI domains"),
+        Text(getLocalText.s("SNI domains"),
             style: Theme.of(context).textTheme.labelLarge),
         const SizedBox(height: 4),
         Wrap(
           spacing: 6,
           runSpacing: 4,
           children: [
-            for (final d in _sniDomains)
+            for (final d in _allSniDomains)
               FilterChip(
                 label: Text(d),
                 selected: _selectedSnis.contains(d),
@@ -830,7 +934,36 @@ class _WarpScoutScreenState extends State<WarpScoutScreen> {
                             _selectedSnis.remove(d);
                           }
                         }),
+                onDeleted: (_running || !_customSnis.contains(d))
+                    ? null
+                    : () => _removeCustomSni(d),
+                deleteButtonTooltipMessage: getLocalText.s("Remove domain"),
               ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _customSni,
+                enabled: !_running,
+                keyboardType: TextInputType.url,
+                textInputAction: TextInputAction.done,
+                onSubmitted: (_) => _addCustomSni(),
+                decoration: InputDecoration(
+                  labelText: getLocalText.s("Custom SNI domain"),
+                  isDense: true,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            IconButton.filledTonal(
+              onPressed: _running ? null : _addCustomSni,
+              icon: const Icon(Icons.add),
+              tooltip: getLocalText.s("Add domain"),
+            ),
           ],
         ),
         SwitchListTile(

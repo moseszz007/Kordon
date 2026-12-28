@@ -1,0 +1,1 @@
+WarpScout: add your own SNI domains with the + button (the list is remembered), remove with x. Working SNI servers are added as servers and the Direction's Auto option turns on and is selected - it picks the working server itself.

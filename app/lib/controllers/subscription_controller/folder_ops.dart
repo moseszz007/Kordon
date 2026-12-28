@@ -628,6 +628,58 @@ mixin _FolderOpsMixin on ChangeNotifier {
     return (folderId: folder.id, folderName: folder.name, tags: tags);
   }
 
+  /// WARP quick start / WarpScout — adds plain user servers (one [UserServer]
+  /// per node) so they take part in the Direction's auto-select twin
+  /// (`<direction>-auto`, the "Auto" option). Tags are made unique the same
+  /// way as [addWarpQuickStartNodes]: [baseTag] or ` 2`, ` 3`… when the tag is
+  /// taken anywhere in the server list.
+  Future<({List<String> tags})> addWarpQuickStartServers(
+    List<({String baseTag, String Function(String tag) uriFor})> nodes, {
+    UserSource origin = UserSource.paste,
+  }) async {
+    final before = _lists();
+    final taken = <String>{};
+    for (final l in before) {
+      if (l is FolderServers) {
+        for (final m in l.members) {
+          if (m.node != null) taken.add(m.node!.tag);
+        }
+      } else {
+        for (final n in l.nodes) {
+          taken.add(n.tag);
+        }
+      }
+    }
+    taken.addAll((await _serverNames()).all);
+    final tags = <String>[];
+    for (final n in nodes) {
+      var tag = n.baseTag;
+      for (var i = 2; taken.contains(tag); i++) {
+        tag = '${n.baseTag} $i';
+      }
+      taken.add(tag);
+      final uri = n.uriFor(tag);
+      final m = FolderMember(raw: uri, nameHint: tag);
+      if (m.node == null) throw StateError('node for "$tag" did not parse');
+      final srv = UserServer(
+        id: newUuidV4(),
+        name: '',
+        enabled: true,
+        tagPrefix: '',
+        detourPolicy: DetourPolicy.defaults,
+        origin: origin,
+        rawBody: uri,
+        nodes: [m.node!],
+      );
+      _entries.add(SubscriptionEntry(list: srv, nodeCount: 1));
+      tags.add(tag);
+    }
+    if (tags.isEmpty) return (tags: tags);
+    await _persistAdded(before);
+    notifyListeners();
+    return (tags: tags);
+  }
+
   Future<WarpAccount?> _tryRegisterWarp(WarpClient warp, String now) async {
     try {
       final acc = await warp.register(nowIso8601: now);

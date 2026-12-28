@@ -118,4 +118,19 @@ void main() {
     expect(f.replace?.mode, ReplaceMode.auto);
     expect(f.replace?.tag, 'WARP');
   });
+
+  test('plain servers: one UserServer per node, tags stay unique', () async {
+    final c = SubscriptionController();
+    await c.init();
+    final first = await c.addWarpQuickStartServers(nodes(1, ['A', 'M']));
+    expect(first.tags, ['A', 'M']);
+    final users = c.entries.map((e) => e.list).whereType<UserServer>().toList();
+    expect(users.length, 2);
+    expect(users.map((u) => u.nodes.first.tag), ['A', 'M']);
+
+    final second = await c.addWarpQuickStartServers(nodes(2, ['A', 'M']));
+    expect(second.tags, ['A 2', 'M 2']);
+    expect(
+        c.entries.map((e) => e.list).whereType<UserServer>().length, 4);
+  });
 }

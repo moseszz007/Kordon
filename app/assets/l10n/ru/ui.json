@@ -9700,8 +9700,20 @@
   "Select at least one SNI": {
     "value": "Выберите хотя бы один SNI"
   },
-  "Russian SNI domains": {
-    "value": "Русские SNI-домены"
+  "SNI domains": {
+    "value": "SNI-домены"
+  },
+  "Custom SNI domain": {
+    "value": "Свой SNI-домен"
+  },
+  "Add domain": {
+    "value": "Добавить домен"
+  },
+  "Remove domain": {
+    "value": "Удалить домен"
+  },
+  "Enter a domain": {
+    "value": "Введите домен"
   },
   "SNI results": {
     "value": "Результаты SNI"

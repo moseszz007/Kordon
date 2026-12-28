@@ -8,6 +8,32 @@
 
 ## [Unreleased]
 
+## [2.27.2] - 2026-12-28
+
+### Added
+
+- **WarpScout: custom SNI domains.** The SNI form has a field with a plus
+  button: add any domain (a full URL is normalized), tick/untick it with the
+  other chips and remove it with ✕; the list is remembered with the form. The
+  header is now **SNI domains**. (RU: WarpScout: свои SNI-домены. В форме SNI
+  поле с кнопкой-плюсом: добавьте любой домен (полный URL нормализуется),
+  снимайте/ставьте галку наравне с остальными и удаляйте крестиком; список
+  запоминается вместе с формой. Заголовок — «SNI-домены».)
+
+### Changed
+
+- **WarpScout: «Auto» after adding working SNIs.** Working SNI servers are
+  added as plain servers `Kordon <SNI>` so the Direction's auto-select twin
+  includes them; the Direction's «Auto» option is enabled when it was off and
+  selected automatically — live with the VPN on, applied at start with the VPN
+  off. Home shows the active server as «Auto», which picks the working server
+  by itself. (RU: WarpScout: «Авто» после добавления рабочих SNI. Рабочие
+  SNI-серверы добавляются обычными серверами `Kordon <SNI>`, поэтому входят в
+  автовыбор Направления; опция «Авто» включается, если была выключена, и
+  выбирается автоматически — сразу при включённом VPN, при старте туннеля при
+  выключенном. На главном активным показывается «Авто», которое само выбирает
+  рабочий сервер.)
+
 ## [2.27.1] - 2026-12-28
 
 ### Added
