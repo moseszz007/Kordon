@@ -8,6 +8,17 @@
 
 ## [Unreleased]
 
+## [2.27.3] - 2026-12-30
+
+### Added
+
+- **MagicDNS for selected sites.** DNS queries for a built-in list of 354
+  service domains are resolved through the `magicdns` DNS server (default
+  `https://dns.magicdns.ru/dns-query`). The DNS address can be changed in
+  Settings (System → DNS for selected sites (DoH URL); https/tls/quic/udp/tcp;
+  empty = default). Applied after Restart VPN; an invalid URL falls back to the
+  default magicdns address. Default DNS servers are unchanged.
+
 ## [2.27.2] - 2026-12-28
 
 ### Added

@@ -1,0 +1,1 @@
+MagicDNS for selected sites: DNS queries for a built-in list of 354 service domains go through the magicdns DNS server (default https://dns.magicdns.ru/dns-query). The DNS address can be changed in Settings (System -> DNS for selected sites); restart the VPN to apply. Default DNS servers are unchanged.

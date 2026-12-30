@@ -1,81 +1,45 @@
-# Kordon v2.27.2
+# Kordon v2.27.3
 
-**A release on top of [v2.27.1](https://github.com/moseszz007/Kordon/releases/tag/v2.27.1): WarpScout accepts your own SNI domains, and working SNI servers switch the Direction's «Auto» on and make it the selected server, so the app picks the working server by itself.**
+**A release on top of [v2.27.2](https://github.com/moseszz007/Kordon/releases/tag/v2.27.2): MagicDNS for a built-in list of 354 service domains, with an editable DNS address in Settings.**
 
-**Релиз поверх [v2.27.1](https://github.com/moseszz007/Kordon/releases/tag/v2.27.1): WarpScout принимает свои SNI-домены, а рабочие SNI-серверы включают «Авто» у Направления и делают его выбранным — приложение само выбирает рабочий сервер.**
+**Выпуск поверх [v2.27.2](https://github.com/moseszz007/Kordon/releases/tag/v2.27.2): MagicDNS для встроенного списка из 354 доменов сервисов с возможностью сменить DNS-адрес в Настройках.**
 
 <details open>
-<summary><h2>🇬🇧 English</h2></summary>
+<summary><h2>English</h2></summary>
 
-## ✨ New
+## New
 
-- **WarpScout: your own SNI domains.** The SNI form has a field with a plus
-  button: type any domain (a full URL with `https://` and a path is accepted
-  and normalized), tap **+** and it becomes a chip for the check. Own domains
-  are remembered with the rest of the form, can be ticked and unticked like
-  the built-in ones, and removed with the ✕ on the chip. The form header is
-  now **SNI domains**.
+- **MagicDNS for selected sites.** DNS queries for a built-in list of 354 service domains (AI services, Google/Gemini, Cursor, JetBrains, Slack, Spotify, Xbox, etc.) are resolved through the `magicdns` DNS server. The default is `https://dns.magicdns.ru/dns-query` (DoH). Other domains keep using the existing DNS setup — the default DNS servers are unchanged.
+- **Editable DNS address.** In **Settings → System → DNS for selected sites (DoH URL)** you can enter another DNS address (`https`, `tls`, `quic`, `udp` or `tcp`; empty = default). The new address is applied after **Restart VPN**. An invalid address falls back to the default magicdns URL.
 
-- **Auto-select after adding working SNIs.** Working SNI configurations are
-  now added as regular servers `Kordon <SNI>` (with ` 2`, ` 3`… if the name is
-  taken), so they take part in the Direction's auto-select. The Direction's
-  **Auto** option is turned on if it was off and becomes the selected server:
-  on Home the list shows **Auto** as the active server and the app picks the
-  working server by itself (urltest). With the VPN on the switch happens live;
-  with the VPN off **Auto** is applied when the tunnel starts.
-
-## 🎨 Changed
-
-- **The SNI form header** is now **SNI domains** instead of "Russian SNI
-  domains": the list is not limited to the built-in domains any more.
-
-## 📦 Install
+## Install
 
 ```bash
-adb install -r Kordon-v2.27.2-arm64-v8a.apk
+adb install -r Kordon-v2.27.3-arm64-v8a.apk
 ```
 
-No uninstall needed - install over the existing one. Settings and subscriptions
-are preserved.
+No uninstall is needed: the update keeps your settings. The settings are migrated automatically.
 
 </details>
 
 <details open>
-<summary><h2>🇷🇺 Русский</h2></summary>
+<summary><h2>Русский</h2></summary>
 
-## ✨ Новое
+## Новое
 
-- **WarpScout: свои SNI-домены.** В форме SNI появилось поле с кнопкой-плюсом:
-  введите любой домен (полный адрес с `https://` и путём тоже принимается и
-  нормализуется), нажмите **+** — домен станет чипом для проверки. Свои домены
-  запоминаются вместе с остальной формой, их можно снимать и ставить галкой
-  наравне со встроенными и удалять крестиком на чипе. Заголовок формы теперь
-  **SNI-домены**.
+- **MagicDNS для выбранных сайтов.** DNS-запросы для встроенного списка из 354 доменов сервисов (AI-сервисы, Google/Gemini, Cursor, JetBrains, Slack, Spotify, Xbox и другие) идут через DNS-сервер `magicdns`. По умолчанию это `https://dns.magicdns.ru/dns-query` (DoH). Остальные домены используют прежние DNS-настройки — стандартный список DNS-серверов не менялся.
+- **Изменяемый DNS-адрес.** В **Настройки → Система → DNS для выбранных сайтов (DoH URL)** можно указать другой DNS-адрес (`https`, `tls`, `quic`, `udp` или `tcp`; пусто = по умолчанию). Новый адрес применяется после **перезапуска VPN**. Неверный адрес заменяется стандартным адресом magicdns.
 
-- **Автовыбор после добавления рабочих SNI.** Рабочие SNI-конфигурации теперь
-  добавляются как обычные серверы `Kordon <SNI>` (с ` 2`, ` 3`…, если имя
-  занято), поэтому они участвуют в автовыборе Направления. У Направления
-  включается опция **«Авто»** (если была выключена) и она становится выбранным
-  сервером: на главном экране активным показывается **«Авто»**, и приложение
-  само выбирает рабочий сервер (urltest). При включённом VPN переключение идёт
-  сразу, при выключенном — «Авто» применится при старте туннеля.
-
-## 🎨 Изменено
-
-- **Заголовок формы SNI** теперь **«SNI-домены»** вместо «Русские SNI-домены»:
-  список больше не ограничен встроенными доменами.
-
-## 📦 Установка
+## Установка
 
 ```bash
-adb install -r Kordon-v2.27.2-arm64-v8a.apk
+adb install -r Kordon-v2.27.3-arm64-v8a.apk
 ```
 
-Без uninstall! Ставится поверх существующей установки. Настройки и подписки
-сохраняются.
+Удалять старую версию не нужно: обновление сохраняет настройки. Настройки переносятся автоматически.
 
 </details>
 
 ---
 
-Previous release / Предыдущий релиз: [v2.27.1](https://github.com/moseszz007/Kordon/releases/tag/v2.27.1).
+Previous release / Предыдущий релиз: [v2.27.2](https://github.com/moseszz007/Kordon/releases/tag/v2.27.2).
