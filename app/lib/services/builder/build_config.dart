@@ -39,6 +39,7 @@ import 'link_group_build.dart';
 import '../mixins/mixin_apply.dart';
 import '../rule_target_servers.dart' show folderTargetTags;
 import 'handshake_detour.dart';
+import 'magicdns.dart';
 import 'node_link_resolve.dart';
 import 'rule_order.dart';
 import 'post_steps.dart';
@@ -223,6 +224,11 @@ class BuildSettings {
   /// `sanitizeOutboundGraph`, до `validateConfig`.
   final List<Mixin> mixins;
 
+  /// DNS URL for the built-in MagicDNS domain list (empty = the magicdns
+  /// post-step is skipped: unit tests and pool previews without storage).
+  /// Production settings always pass the stored URL or the default one.
+  final String magicDnsUrl;
+
   const BuildSettings({
     this.userVars = const {},
     this.enabledGroups = const {},
@@ -238,6 +244,7 @@ class BuildSettings {
     this.tailscaleStateRoot = '',
     this.tailscaleStateDirs,
     this.mixins = const [],
+    this.magicDnsUrl = '',
   });
 }
 
@@ -1588,6 +1595,9 @@ Future<BuildResult?> _buildConfig({
   // совпадений, тип цели, дубль тега) — fatal-issue: конфиг не собирается.
   final mixed = applyMixins(config, settings.mixins);
   final built = mixed.config;
+  if (settings.magicDnsUrl.isNotEmpty) {
+    applyMagicDns(built, settings.magicDnsUrl);
+  }
   final checked = validateConfig(built);
   final validation = mixed.issues.isEmpty
       ? checked

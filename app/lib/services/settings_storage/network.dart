@@ -24,6 +24,31 @@ Future<void> _saveRouteFinal(String outbound, {bool flush = true}) async {
 }
 
 // ---------------------------------------------------------------------------
+// MagicDNS: DNS URL for the built-in domain list (builder/magicdns.dart)
+// ---------------------------------------------------------------------------
+
+const String _kMagicDnsUrlKey = 'magicdns_url';
+
+Future<String> _getMagicDnsUrl() async {
+  final data = await _load();
+  final raw = (data[_kMagicDnsUrlKey] as String?)?.trim() ?? '';
+  return raw.isEmpty ? kMagicDnsDefaultUrl : raw;
+}
+
+Future<String> _getMagicDnsUrlStored() async {
+  final data = await _load();
+  return (data[_kMagicDnsUrlKey] as String?)?.trim() ?? '';
+}
+
+Future<void> _saveMagicDnsUrl(String url, {bool flush = true}) async {
+  final data = await _load();
+  data[_kMagicDnsUrlKey] = url.trim();
+  SettingsStorage._cache = data;
+  SettingsStorage.markConfigDirty();
+  if (flush) await _save();
+}
+
+// ---------------------------------------------------------------------------
 // §612 — миграция от passive_check (§611) к режиму `failover`
 //
 // Ядро lx.12 удалило `urltest.passive_check` и назвало `failover` его явной

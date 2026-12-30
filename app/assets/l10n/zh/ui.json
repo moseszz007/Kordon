@@ -9517,6 +9517,15 @@
   "Tunnel pings": {
     "value": "隧道探测次数"
   },
+  "DNS for selected sites (DoH URL)": {
+    "value": "所选网站的 DNS（DoH URL）"
+  },
+  "DNS server for the built-in list of sites. Default: magicdns (https://dns.magicdns.ru/dns-query). Restart VPN to apply.": {
+    "value": "内置网站列表使用的 DNS 服务器。默认：magicdns（https://dns.magicdns.ru/dns-query）。重启 VPN 后生效。"
+  },
+  "MagicDNS address saved. Restart VPN to apply.": {
+    "value": "MagicDNS 地址已保存。重启 VPN 后生效。"
+  },
   "WARP in WARP": {
     "value": "WARP 嵌套"
   }

@@ -33,6 +33,7 @@ import 'pending_group_picks.dart' show PendingGroupPicks;
 import 'record_vars.dart';
 import 'selectable_to_custom.dart';
 import 'settings_storage_keys.dart';
+import 'builder/magicdns.dart' show kMagicDnsDefaultUrl;
 import 'builder/node_link_pool.dart' show computeNodeLinkPool;
 import 'builder/node_link_resolve.dart' show NodeLinkTargets;
 import 'builder/rule_order.dart' show normalizeRuleOrder;
@@ -905,6 +906,16 @@ class SettingsStorage {
 
   static Future<void> saveRouteFinal(String outbound, {bool flush = true}) =>
       _saveRouteFinal(outbound, flush: flush);
+
+  /// DNS URL used for the built-in MagicDNS domain list. Empty in storage
+  /// returns the default https://dns.magicdns.ru/dns-query.
+  static Future<String> getMagicDnsUrl() => _getMagicDnsUrl();
+
+  /// Raw stored value ('' when the user has not overridden the default).
+  static Future<String> getMagicDnsUrlStored() => _getMagicDnsUrlStored();
+
+  static Future<void> saveMagicDnsUrl(String url, {bool flush = true}) =>
+      _saveMagicDnsUrl(url, flush: flush);
 
   /// §612 — один раз до первой сборки: `urltest_passive_check` (§611)
   /// true/отсутствует → автовыбор `least_test` становится `failover`; ключ

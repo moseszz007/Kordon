@@ -9874,6 +9874,15 @@
   "Tunnel pings": {
     "value": "Пинги в туннеле"
   },
+  "DNS for selected sites (DoH URL)": {
+    "value": "DNS для выбранных сайтов (DoH URL)"
+  },
+  "DNS server for the built-in list of sites. Default: magicdns (https://dns.magicdns.ru/dns-query). Restart VPN to apply.": {
+    "value": "DNS-сервер для встроенного списка сайтов. По умолчанию: magicdns (https://dns.magicdns.ru/dns-query). Перезапустите VPN, чтобы применить."
+  },
+  "MagicDNS address saved. Restart VPN to apply.": {
+    "value": "Адрес MagicDNS сохранён. Перезапустите VPN, чтобы применить."
+  },
   "WARP in WARP": {
     "value": "WARP в WARP"
   }

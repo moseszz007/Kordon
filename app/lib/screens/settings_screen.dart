@@ -8,6 +8,7 @@ import '../models/background_mode.dart';
 import '../models/memory_limit_setting.dart';
 import '../models/parser_config.dart';
 import '../services/builder/if_engine.dart';
+import '../services/builder/magicdns.dart';
 import '../widgets/template_aware_state.dart';
 import '../services/settings_storage.dart';
 import '../services/template_loader.dart';
@@ -91,6 +92,9 @@ class _SettingsScreenState extends State<SettingsScreen>
   // §271 — memory limit ядра (native_prefs, wire-значения MemoryLimitSetting).
   String _memoryLimit = MemoryLimitSetting.auto;
   bool _tgWsProxy = false;
+  final TextEditingController _magicDnsCtrl = TextEditingController();
+  Timer? _magicDnsTimer;
+  String _magicDnsSaved = '';
 
   @override
   void initState() {
@@ -119,6 +123,8 @@ class _SettingsScreenState extends State<SettingsScreen>
 
   @override
   void dispose() {
+    _magicDnsTimer?.cancel();
+    _magicDnsCtrl.dispose();
     WidgetsBinding.instance.removeObserver(this);
     // §076 write-on-exit: Navigator.pop → flush dirty vars. Снимок значений
     // _persist делает СИНХРОННО до первого await — поэтому dispose модели
@@ -168,6 +174,12 @@ class _SettingsScreenState extends State<SettingsScreen>
     try {
       tgWsProxy = await SettingsStorage.getNativeBool(NativePrefsKeys.tgWsProxy);
     } catch (_) {}
+    var magicDns = '';
+    try {
+      magicDns = await SettingsStorage.getMagicDnsUrlStored();
+    } catch (_) {}
+    _magicDnsSaved = magicDns;
+    if (_magicDnsCtrl.text != magicDns) _magicDnsCtrl.text = magicDns;
     setState(() {
       _template = template;
       _backgroundMode = bgMode;
@@ -219,6 +231,28 @@ class _SettingsScreenState extends State<SettingsScreen>
         duration: const Duration(seconds: 3),
       ),
     );
+  }
+
+  Future<void> _applyMagicDnsUrl(String value) async {
+    final v = value.trim();
+    if (v == _magicDnsSaved) return;
+    _magicDnsSaved = v;
+    await SettingsStorage.saveMagicDnsUrl(v);
+    widget.homeController.markConfigChangedNeedRestart();
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(getLocalText.s("MagicDNS address saved. Restart VPN to apply.")),
+        duration: const Duration(seconds: 3),
+      ),
+    );
+  }
+
+  void _onMagicDnsChanged(String value) {
+    _magicDnsTimer?.cancel();
+    _magicDnsTimer = Timer(const Duration(milliseconds: 700), () {
+      unawaited(_applyMagicDnsUrl(value));
+    });
   }
 
   /// §076/§107: template var change. Staged-запись в `_cache` сразу + sync
@@ -372,6 +406,43 @@ class _SettingsScreenState extends State<SettingsScreen>
               title: Text(getLocalText.s("Telegram WS Proxy")),
               subtitle: Text(getLocalText.s(
                   "Routes Telegram traffic through the embedded tg-ws-proxy (WebSocket) instead of the VPN tunnel. Other apps keep using the selected VPN connection. Restart VPN to apply.")),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    getLocalText.s("DNS for selected sites (DoH URL)"),
+                    style: Theme.of(context).textTheme.bodyLarge,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    getLocalText.s("DNS server for the built-in list of sites. Default: magicdns (https://dns.magicdns.ru/dns-query). Restart VPN to apply."),
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                  ),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _magicDnsCtrl,
+                    enabled: _vpnLoaded,
+                    keyboardType: TextInputType.url,
+                    autocorrect: false,
+                    textInputAction: TextInputAction.done,
+                    decoration: const InputDecoration(
+                      border: OutlineInputBorder(),
+                      isDense: true,
+                      hintText: kMagicDnsDefaultUrl,
+                    ),
+                    onChanged: _onMagicDnsChanged,
+                    onSubmitted: (v) {
+                      _magicDnsTimer?.cancel();
+                      unawaited(_applyMagicDnsUrl(v));
+                    },
+                  ),
+                ],
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
