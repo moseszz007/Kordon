@@ -1,0 +1,1 @@
+Auto VPN by Wi-Fi: add your home Wi-Fi networks in Settings -> Automation; Kordon turns off on home Wi-Fi and turns on automatically on any other Wi-Fi or mobile data.

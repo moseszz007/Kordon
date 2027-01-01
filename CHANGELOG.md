@@ -8,6 +8,16 @@
 
 ## [Unreleased]
 
+## [2.27.4] - 2027-01-01
+
+### Added
+
+- **Auto VPN by Wi-Fi.** Settings → Automation → Auto VPN by Wi-Fi:
+  add home Wi-Fi networks and turn on Auto-switch by Wi-Fi. Kordon disconnects
+  on a home Wi-Fi and turns on automatically on any other Wi-Fi or mobile data.
+  A low-priority notification is shown while the automation is on; the
+  decision is made only when the connected network changes.
+
 ## [2.27.3] - 2026-12-30
 
 ### Added
