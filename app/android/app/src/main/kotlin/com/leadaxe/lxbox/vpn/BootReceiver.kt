@@ -40,6 +40,8 @@ class BootReceiver : BroadcastReceiver() {
         /// Default false; toggled from Dart (native_prefs `tg_ws_proxy`).
         private const val KEY_TG_WS_PROXY = "tg_ws_proxy"
         private const val KEY_TG_WS_ONLY = "tg_ws_only"
+        private const val KEY_WIFI_AUTOMATION = "wifi_automation_enabled"
+        private const val KEY_HOME_WIFI_SSIDS = "wifi_home_ssids"
 
         /// §192 — есть ли TUN-inbound в текущем конфиге (производное от §119
         /// vpn_mode: vpn/vpn_proxy → true, proxy → false). Зеркало из Dart
@@ -375,6 +377,42 @@ class BootReceiver : BroadcastReceiver() {
                 .getBoolean(KEY_TG_WS_ONLY, false)
         }
 
+        fun setWifiAutomation(
+            context: Context,
+            enabled: Boolean,
+            ssids: Collection<String>,
+        ) {
+            val clean = ssids
+                .map { normalizeSsid(it) }
+                .filter { it.isNotEmpty() }
+                .toSet()
+            prefs(context)
+                .edit()
+                .putBoolean(KEY_WIFI_AUTOMATION, enabled)
+                .putStringSet(KEY_HOME_WIFI_SSIDS, clean)
+                .apply()
+            flushPrefs(context)
+        }
+
+        fun isWifiAutomationEnabled(context: Context): Boolean {
+            return prefs(context)
+                .getBoolean(KEY_WIFI_AUTOMATION, false)
+        }
+
+        fun homeWifiSsids(context: Context): Set<String> {
+            val raw = prefs(context)
+                .getStringSet(KEY_HOME_WIFI_SSIDS, null) ?: return emptySet()
+            return raw.map { normalizeSsid(it) }.filter { it.isNotEmpty() }.toSet()
+        }
+
+        private fun normalizeSsid(raw: String): String {
+            var s = raw.trim()
+            if (s.length >= 2 && s.startsWith("\"") && s.endsWith("\"")) {
+                s = s.substring(1, s.length - 1).trim()
+            }
+            return s
+        }
+
         /// §192 — зеркало has_tun из Dart (§189). Default true (см. KEY_HAS_TUN).
         fun setHasTun(context: Context, enabled: Boolean) {
             prefs(context)
@@ -389,9 +427,15 @@ class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        if (isWifiAutomationEnabled(context)) {
+            Log.d(TAG, "Boot completed - Wi-Fi automation is on, starting the automation service")
+            BoxApplication.initialize(context)
+            WifiAutomationService.sync(context)
+            return
+        }
         if (!isEnabled(context)) return
 
-        Log.d(TAG, "Boot completed — auto-starting VPN")
+        Log.d(TAG, "Boot completed - auto-starting VPN")
         BoxApplication.initialize(context)
         BoxVpnService.start(context)
     }

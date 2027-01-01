@@ -82,6 +82,9 @@ class _Methods {
   static const getTgWsProxy = 'getTgWsProxy';
   static const setTgWsOnly = 'setTgWsOnly';
   static const getTgWsOnly = 'getTgWsOnly';
+  // Built-in Auto VPN by Wi-Fi: persists enabled + home SSIDs in boxvpn_boot
+  // and starts/stops WifiAutomationService.
+  static const setWifiAutomation = 'setWifiAutomation';
   static const warpscoutStatus = 'warpscoutStatus';
   static const warpscoutStart = 'warpscoutStart';
   static const warpscoutStartSni = 'warpscoutStartSni';

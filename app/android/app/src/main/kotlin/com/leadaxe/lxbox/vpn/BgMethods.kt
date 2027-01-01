@@ -165,6 +165,12 @@ object BgMethods {
             "getTgWsProxy" -> BootReceiver.isTgWsProxy(ctx)
             "setTgWsOnly" -> { BootReceiver.setTgWsOnly(ctx, a.bool("enabled", false)); true }
             "getTgWsOnly" -> BootReceiver.isTgWsOnly(ctx)
+            "setWifiAutomation" -> {
+                val ssids = a.get<List<String>>("ssids") ?: emptyList()
+                BootReceiver.setWifiAutomation(ctx, a.bool("enabled", false), ssids)
+                WifiAutomationService.sync(ctx)
+                true
+            }
             "warpscoutStatus" -> WarpScout.status()
             "warpscoutStart" -> WarpScout.start(ctx, a.str("options", ""))
             "warpscoutStartSni" -> WarpScout.startSni(ctx, a.str("snis", ""), a.str("options", ""))

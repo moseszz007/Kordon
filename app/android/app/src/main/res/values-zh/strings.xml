@@ -120,4 +120,6 @@
     <!-- §750 мост шлюза ассистента: окно Kordon не открылось -->
     <string name="assistant_channel_name">助手请求</string>
     <string name="assistant_open_app_title">打开 Kordon 以便助手继续</string>
+    <string name="wifi_automation_channel">按 Wi-Fi 自动切换</string>
+    <string name="wifi_automation_notification">按 Wi-Fi 自动切换已开启</string>
 </resources>

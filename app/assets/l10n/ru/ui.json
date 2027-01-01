@@ -9883,6 +9883,54 @@
   "MagicDNS address saved. Restart VPN to apply.": {
     "value": "Адрес MagicDNS сохранён. Перезапустите VPN, чтобы применить."
   },
+  "Auto VPN by Wi-Fi": {
+    "value": "Автовключение VPN по Wi-Fi"
+  },
+  "When connected to a home Wi-Fi, Kordon turns off. On any other Wi-Fi or mobile data, Kordon turns on automatically.": {
+    "value": "При подключении к домашней сети Wi-Fi Kordon отключается. В любой другой сети Wi-Fi или в мобильных данных он включается автоматически."
+  },
+  "Auto-switch by Wi-Fi": {
+    "value": "Автопереключение по Wi-Fi"
+  },
+  "Keeps a small notification while on and follows the connected network": {
+    "value": "Пока включено, показывает небольшое уведомление и следит за текущей сетью"
+  },
+  "Home Wi-Fi networks": {
+    "value": "Домашние сети Wi-Fi"
+  },
+  "No home Wi-Fi networks yet": {
+    "value": "Домашние сети Wi-Fi не добавлены"
+  },
+  "Add current Wi-Fi": {
+    "value": "Добавить текущий Wi-Fi"
+  },
+  "Add manually": {
+    "value": "Добавить вручную"
+  },
+  "Add Wi-Fi name": {
+    "value": "Добавить имя Wi-Fi"
+  },
+  "Wi-Fi name": {
+    "value": "Имя сети Wi-Fi"
+  },
+  "Connect to Wi-Fi first": {
+    "value": "Сначала подключитесь к Wi-Fi"
+  },
+  "Turn on location to read the Wi-Fi name": {
+    "value": "Включите геолокацию, чтобы читать имя Wi-Fi"
+  },
+  "Could not read the current Wi-Fi": {
+    "value": "Не удалось определить текущую сеть Wi-Fi"
+  },
+  "Wi-Fi name permission is required": {
+    "value": "Нужно разрешение на чтение имени Wi-Fi"
+  },
+  "Auto VPN by Wi-Fi is on": {
+    "value": "Автовключение VPN по Wi-Fi включено"
+  },
+  "Already added": {
+    "value": "Уже добавлено"
+  },
   "WARP in WARP": {
     "value": "WARP в WARP"
   }

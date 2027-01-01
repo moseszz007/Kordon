@@ -127,4 +127,6 @@
     <!-- §750 мост шлюза ассистента: окно Kordon не открылось -->
     <string name="assistant_channel_name">Assistant requests</string>
     <string name="assistant_open_app_title">Open Kordon to let the assistant continue</string>
+    <string name="wifi_automation_channel">Auto-switch by Wi-Fi</string>
+    <string name="wifi_automation_notification">Auto-switch by Wi-Fi is on</string>
 </resources>

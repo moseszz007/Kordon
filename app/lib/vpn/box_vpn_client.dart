@@ -609,6 +609,22 @@ class BoxVpnClient {
     return ok ?? false;
   }
 
+  /// Built-in Auto VPN by Wi-Fi: enabled flag + home Wi-Fi SSID list.
+  /// Persisted in native `boxvpn_boot` prefs and starts/stops
+  /// WifiAutomationService in the `:bg` process.
+  Future<bool> setWifiAutomation({
+    required bool enabled,
+    required List<String> ssids,
+  }) async {
+    final ok = await _invoke<bool>(
+      _Methods.setWifiAutomation,
+      args: {'enabled': enabled, 'ssids': ssids},
+      timeout: _Timeouts.settings,
+      onTimeoutValue: false,
+    );
+    return ok ?? false;
+  }
+
   Future<String?> warpscoutStatus() => _invoke<String>(
         _Methods.warpscoutStatus,
         timeout: _Timeouts.settings,

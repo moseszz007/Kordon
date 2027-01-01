@@ -49,6 +49,80 @@ Future<void> _saveMagicDnsUrl(String url, {bool flush = true}) async {
 }
 
 // ---------------------------------------------------------------------------
+// Built-in Auto VPN by Wi-Fi: enabled flag + home Wi-Fi SSID list.
+// Mirrored to native boxvpn_boot prefs via BoxVpnClient.setWifiAutomation.
+// ---------------------------------------------------------------------------
+
+const String _kWifiAutomationEnabledKey = 'wifi_automation_enabled';
+const String _kWifiHomeSsidsKey = 'wifi_home_ssids';
+
+String _normalizeWifiSsid(String raw) {
+  var s = raw.trim();
+  if (s.length >= 2 && s.startsWith('"') && s.endsWith('"')) {
+    s = s.substring(1, s.length - 1).trim();
+  }
+  return s;
+}
+
+Future<bool> _getWifiAutomationEnabled() async {
+  final data = await _load();
+  final vars = data['vars'];
+  if (vars is! Map) return false;
+  return vars[_kWifiAutomationEnabledKey]?.toString() == 'true';
+}
+
+Future<List<String>> _getHomeWifiSsids() async {
+  final data = await _load();
+  final vars = data['vars'];
+  if (vars is! Map) return const [];
+  final raw = vars[_kWifiHomeSsidsKey]?.toString() ?? '';
+  if (raw.isEmpty) return const [];
+  try {
+    final decoded = jsonDecode(raw);
+    if (decoded is! List) return const [];
+    final out = <String>[];
+    final seen = <String>{};
+    for (final e in decoded) {
+      final s = _normalizeWifiSsid(e?.toString() ?? '');
+      if (s.isEmpty || !seen.add(s)) continue;
+      out.add(s);
+    }
+    return out;
+  } catch (_) {
+    return const [];
+  }
+}
+
+Future<void> _saveWifiAutomation(bool enabled, List<String> ssids) async {
+  final data = await _load();
+  final vars = (data['vars'] as Map<String, dynamic>?) ?? <String, dynamic>{};
+  final clean = <String>[];
+  final seen = <String>{};
+  for (final raw in ssids) {
+    final s = _normalizeWifiSsid(raw);
+    if (s.isEmpty || !seen.add(s)) continue;
+    clean.add(s);
+  }
+  vars[_kWifiAutomationEnabledKey] = enabled ? 'true' : 'false';
+  vars[_kWifiHomeSsidsKey] = jsonEncode(clean);
+  data['vars'] = vars;
+  SettingsStorage._cache = data;
+  await _save();
+  await _syncWifiAutomationToNativeValues(enabled, clean);
+}
+
+Future<void> _syncWifiAutomationToNativeValues(
+  bool enabled,
+  List<String> ssids,
+) async {
+  try {
+    await BoxVpnClient().setWifiAutomation(enabled: enabled, ssids: ssids);
+  } catch (e) {
+    AppLog.I.warning('wifi automation: native sync failed: $e');
+  }
+}
+
+// ---------------------------------------------------------------------------
 // §612 — миграция от passive_check (§611) к режиму `failover`
 //
 // Ядро lx.12 удалило `urltest.passive_check` и назвало `failover` его явной

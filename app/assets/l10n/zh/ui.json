@@ -9526,6 +9526,54 @@
   "MagicDNS address saved. Restart VPN to apply.": {
     "value": "MagicDNS 地址已保存。重启 VPN 后生效。"
   },
+  "Auto VPN by Wi-Fi": {
+    "value": "按 Wi-Fi 自动开启 VPN"
+  },
+  "When connected to a home Wi-Fi, Kordon turns off. On any other Wi-Fi or mobile data, Kordon turns on automatically.": {
+    "value": "连接到家庭 Wi-Fi 时 Kordon 会自动断开；连接到其他 Wi-Fi 或移动数据时会自动开启。"
+  },
+  "Auto-switch by Wi-Fi": {
+    "value": "按 Wi-Fi 自动切换"
+  },
+  "Keeps a small notification while on and follows the connected network": {
+    "value": "开启时显示一条小通知，并跟随当前网络变化"
+  },
+  "Home Wi-Fi networks": {
+    "value": "家庭 Wi-Fi 网络"
+  },
+  "No home Wi-Fi networks yet": {
+    "value": "尚未添加家庭 Wi-Fi 网络"
+  },
+  "Add current Wi-Fi": {
+    "value": "添加当前 Wi-Fi"
+  },
+  "Add manually": {
+    "value": "手动添加"
+  },
+  "Add Wi-Fi name": {
+    "value": "添加 Wi-Fi 名称"
+  },
+  "Wi-Fi name": {
+    "value": "Wi-Fi 名称"
+  },
+  "Connect to Wi-Fi first": {
+    "value": "请先连接 Wi-Fi"
+  },
+  "Turn on location to read the Wi-Fi name": {
+    "value": "请开启定位以读取 Wi-Fi 名称"
+  },
+  "Could not read the current Wi-Fi": {
+    "value": "无法读取当前 Wi-Fi"
+  },
+  "Wi-Fi name permission is required": {
+    "value": "需要读取 Wi-Fi 名称的权限"
+  },
+  "Auto VPN by Wi-Fi is on": {
+    "value": "按 Wi-Fi 自动开启 VPN 已开启"
+  },
+  "Already added": {
+    "value": "已添加"
+  },
   "WARP in WARP": {
     "value": "WARP 嵌套"
   }

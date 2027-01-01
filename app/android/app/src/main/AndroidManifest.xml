@@ -152,6 +152,19 @@
             </intent-filter>
         </service>
 
+        <!-- Built-in Auto VPN by Wi-Fi: keeps a low-priority foreground
+             notification while enabled and switches the VPN on/off when the
+             connected Wi-Fi network changes. Runs in :bg next to BoxVpnService. -->
+        <service
+            android:name=".vpn.WifiAutomationService"
+            android:process=":bg"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="network automation: switches the VPN on or off when the connected Wi-Fi network changes, while the user enabled Auto VPN by Wi-Fi." />
+        </service>
+
         <!-- ⚠ flutter_launcher_icons затирает android:icon этого сервиса на
              @mipmap/ic_launcher при каждом прогоне — после генерации иконок
              вернуть @drawable/ic_lxbox_tile: тайл обязан быть монохромным. -->

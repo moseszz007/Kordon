@@ -10,6 +10,7 @@ import '../../../services/settings_storage.dart';
 import '../../../services/url_launcher.dart' as ul;
 import '../../../vpn/box_vpn_client.dart';
 import '../../../services/l10n/locale_controller.dart';
+import '../../../widgets/wifi_permission_dialog.dart';
 
 /// §047 Public Intent API — вкладка App Settings → Automation.
 ///
@@ -51,6 +52,8 @@ class _AutomationTabState extends State<AutomationTab> {
   ];
 
   bool _loaded = false;
+  bool _wifiAutoEnabled = false;
+  List<String> _homeWifiSsids = <String>[];
   bool _receiveEnabled = false;
   bool _emitLifecycle = false;
   bool _emitState = false;
@@ -68,6 +71,7 @@ class _AutomationTabState extends State<AutomationTab> {
   }
 
   Future<void> _load() async {
+    final wifiAuto = await SettingsStorage.getWifiAutomation();
     final receive = await SettingsStorage.getAutomationReceiveEnabled();
     final lifecycle = await SettingsStorage.getAutomationEmitLifecycle();
     final state = await SettingsStorage.getAutomationEmitState();
@@ -77,6 +81,8 @@ class _AutomationTabState extends State<AutomationTab> {
     final appFunctionsSupported = await _isAndroid16OrNewer();
     if (!mounted) return;
     setState(() {
+      _wifiAutoEnabled = wifiAuto.enabled;
+      _homeWifiSsids = List<String>.from(wifiAuto.ssids);
       _receiveEnabled = receive;
       _emitLifecycle = lifecycle;
       _emitState = state;
@@ -86,6 +92,110 @@ class _AutomationTabState extends State<AutomationTab> {
       _appFunctionsSupported = appFunctionsSupported;
       _loaded = true;
     });
+  }
+
+  void _toast(String text) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(text), duration: const Duration(seconds: 2)),
+    );
+  }
+
+  Future<void> _persistWifiAutomation() =>
+      SettingsStorage.saveWifiAutomation(
+        enabled: _wifiAutoEnabled,
+        ssids: _homeWifiSsids,
+      );
+
+  Future<void> _onWifiAutomationChanged(bool value) async {
+    if (value) {
+      final r = await ul.UrlLauncher.getCurrentWifiInfo();
+      if (!mounted) return;
+      if (r is ul.WifiInfoError && r.missing.isNotEmpty) {
+        await WifiPermissionDialog.show(context, missing: r.missing);
+        if (!mounted) return;
+        final again = await ul.UrlLauncher.getCurrentWifiInfo();
+        if (!mounted) return;
+        if (again is ul.WifiInfoError && again.missing.isNotEmpty) {
+          _toast(getLocalText.s("Wi-Fi name permission is required"));
+          return;
+        }
+      }
+    }
+    setState(() => _wifiAutoEnabled = value);
+    await _persistWifiAutomation();
+    if (value) _toast(getLocalText.s("Auto VPN by Wi-Fi is on"));
+  }
+
+  Future<void> _addWifiSsid(String raw) async {
+    final ssid = SettingsStorage.normalizeWifiSsid(raw);
+    if (ssid.isEmpty) return;
+    if (_homeWifiSsids.contains(ssid)) {
+      _toast(getLocalText.s("Already added"));
+      return;
+    }
+    setState(() => _homeWifiSsids = [..._homeWifiSsids, ssid]);
+    await _persistWifiAutomation();
+  }
+
+  Future<void> _removeWifiSsid(String ssid) async {
+    setState(() => _homeWifiSsids =
+        _homeWifiSsids.where((s) => s != ssid).toList(growable: false));
+    await _persistWifiAutomation();
+  }
+
+  Future<void> _addCurrentWifi() async {
+    final r = await ul.UrlLauncher.getCurrentWifiInfo();
+    if (!mounted) return;
+    switch (r) {
+      case ul.WifiInfoSuccess(:final ssid):
+        await _addWifiSsid(ssid);
+        break;
+      case ul.WifiInfoError(:final reason, :final missing):
+        if (missing.isNotEmpty) {
+          await WifiPermissionDialog.show(context, missing: missing);
+          return;
+        }
+        final msg = switch (reason) {
+          'no_wifi' => getLocalText.s("Connect to Wi-Fi first"),
+          'location_disabled' =>
+            getLocalText.s("Turn on location to read the Wi-Fi name"),
+          _ => getLocalText.s("Could not read the current Wi-Fi"),
+        };
+        _toast(msg);
+        break;
+    }
+  }
+
+  Future<void> _addManualWifi() async {
+    final ctrl = TextEditingController();
+    final ssid = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(getLocalText.s("Add Wi-Fi name")),
+        content: TextField(
+          controller: ctrl,
+          autofocus: true,
+          autocorrect: false,
+          decoration: InputDecoration(
+            labelText: getLocalText.s("Wi-Fi name"),
+          ),
+          onSubmitted: (v) => Navigator.of(ctx).pop(v),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(ctx).pop(),
+            child: Text(getLocalText.s("Cancel")),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(ctx).pop(ctrl.text),
+            child: Text(getLocalText.s("Add")),
+          ),
+        ],
+      ),
+    );
+    ctrl.dispose();
+    if (ssid != null) await _addWifiSsid(ssid);
   }
 
   static Future<bool> _isAndroid16OrNewer() async {
@@ -203,6 +313,66 @@ class _AutomationTabState extends State<AutomationTab> {
     return ListView(
       padding: widget.padding,
       children: [
+        // ── Auto VPN by Wi-Fi ───────────────────────────────────────────
+        Text(getLocalText.s("Auto VPN by Wi-Fi"),
+            style: theme.textTheme.titleMedium),
+        const SizedBox(height: 4),
+        Text(
+          getLocalText.s(
+              "When connected to a home Wi-Fi, Kordon turns off. On any other Wi-Fi or mobile data, Kordon turns on automatically."),
+          style: muted,
+        ),
+        SwitchListTile(
+          title: Text(getLocalText.s("Auto-switch by Wi-Fi")),
+          subtitle: Text(getLocalText.s(
+              "Keeps a small notification while on and follows the connected network")),
+          secondary: const Icon(Icons.wifi_tethering),
+          value: _wifiAutoEnabled,
+          onChanged:
+              _loaded ? (bool v) => _onWifiAutomationChanged(v) : null,
+        ),
+        Padding(
+          padding: const EdgeInsets.only(left: 4, top: 4, bottom: 2),
+          child: Text(getLocalText.s("Home Wi-Fi networks"),
+              style: theme.textTheme.titleSmall),
+        ),
+        if (_homeWifiSsids.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
+            child: Text(getLocalText.s("No home Wi-Fi networks yet"),
+                style: muted),
+          )
+        else
+          for (final ssid in _homeWifiSsids)
+            ListTile(
+              dense: true,
+              contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+              leading: const Icon(Icons.wifi, size: 20),
+              title: Text(ssid),
+              trailing: IconButton(
+                tooltip: getLocalText.s("Remove"),
+                icon: const Icon(Icons.delete_outline, size: 20),
+                onPressed: () => _removeWifiSsid(ssid),
+              ),
+            ),
+        Wrap(
+          spacing: 8,
+          runSpacing: 4,
+          children: [
+            OutlinedButton.icon(
+              onPressed: _loaded ? _addCurrentWifi : null,
+              icon: const Icon(Icons.wifi_find, size: 18),
+              label: Text(getLocalText.s("Add current Wi-Fi")),
+            ),
+            TextButton.icon(
+              onPressed: _loaded ? _addManualWifi : null,
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: Text(getLocalText.s("Add manually")),
+            ),
+          ],
+        ),
+        const Divider(height: 28),
+
         Text(getLocalText.s("Automation API"),
             style: theme.textTheme.titleMedium),
         const SizedBox(height: 4),

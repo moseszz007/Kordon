@@ -383,6 +383,9 @@ class SettingsStorage {
     // Wi-Fi history (§051)
     'wifi_history',
     'auto_record_wifi_history',
+    // Built-in Auto VPN by Wi-Fi (home Wi-Fi whitelist)
+    'wifi_automation_enabled',
+    'wifi_home_ssids',
     // §236 — пороги цветовой шкалы Test servers (папки). НЕ config-vars
     // (в sing-box config не идут) → dirty не поднимают.
     'probe_ms_green',
@@ -916,6 +919,33 @@ class SettingsStorage {
 
   static Future<void> saveMagicDnsUrl(String url, {bool flush = true}) =>
       _saveMagicDnsUrl(url, flush: flush);
+
+  // ---------------------------------------------------------------------------
+  // Built-in Auto VPN by Wi-Fi: enabled flag + home Wi-Fi SSID list.
+  // ---------------------------------------------------------------------------
+
+  static Future<({bool enabled, List<String> ssids})> getWifiAutomation() async =>
+      (
+        enabled: await _getWifiAutomationEnabled(),
+        ssids: await _getHomeWifiSsids(),
+      );
+
+  static Future<void> saveWifiAutomation({
+    required bool enabled,
+    required List<String> ssids,
+  }) =>
+      _saveWifiAutomation(enabled, ssids);
+
+  /// Pushes the stored automation settings to native `boxvpn_boot` prefs and
+  /// starts/stops WifiAutomationService. Called on app bootstrap and backup
+  /// restore so the background service always follows the Dart storage.
+  static Future<void> syncWifiAutomationToNative() async =>
+      _syncWifiAutomationToNativeValues(
+        await _getWifiAutomationEnabled(),
+        await _getHomeWifiSsids(),
+      );
+
+  static String normalizeWifiSsid(String raw) => _normalizeWifiSsid(raw);
 
   /// §612 — один раз до первой сборки: `urltest_passive_check` (§611)
   /// true/отсутствует → автовыбор `least_test` становится `failover`; ключ

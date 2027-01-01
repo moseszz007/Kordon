@@ -253,6 +253,8 @@ Future<void> _bootstrapAndSyncNativePrefs() async {
   await pushTaildropTags(await SettingsStorage.getServerLists());
   // Теги автогрупп Направлений — службе (автосмена узла без окна).
   await pushDirectionAutoTags();
+  // Auto VPN by Wi-Fi: синхронизация с native boxvpn_boot + сервис :bg.
+  await SettingsStorage.syncWifiAutomationToNative();
 }
 
 /// §279 Phase 6 — применить решение чистой функции [reconcileAppLanguage].
