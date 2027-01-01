@@ -9931,6 +9931,15 @@
   "Already added": {
     "value": "Уже добавлено"
   },
+  "Background restrictions may stop Wi-Fi automation": {
+    "value": "Система может останавливать автопереключение в фоне"
+  },
+  "Allow Kordon to run without battery optimization and enable autostart in system settings so the automation keeps working in the background.": {
+    "value": "Разрешите Kordon работу без оптимизации батареи и автозапуск в настройках системы, чтобы автопереключение работало в фоне."
+  },
+  "Disable battery optimization": {
+    "value": "Отключить оптимизацию батареи"
+  },
   "WARP in WARP": {
     "value": "WARP в WARP"
   }

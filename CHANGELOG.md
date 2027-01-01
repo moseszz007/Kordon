@@ -8,6 +8,15 @@
 
 ## [Unreleased]
 
+## [2.27.5] - 2027-01-01
+
+### Added
+
+- **Persistent notification + battery guidance for Auto VPN by Wi-Fi.**
+  Foreground service notification is now started with typed `specialUse` on
+  Android 14+; when battery optimization is on, the Automation tab shows a card
+  with "Disable battery optimization" and "App settings" buttons.
+
 ## [2.27.4] - 2027-01-01
 
 ### Added

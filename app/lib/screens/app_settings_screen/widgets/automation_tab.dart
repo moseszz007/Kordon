@@ -33,7 +33,7 @@ class AutomationTab extends StatefulWidget {
   State<AutomationTab> createState() => _AutomationTabState();
 }
 
-class _AutomationTabState extends State<AutomationTab> {
+class _AutomationTabState extends State<AutomationTab> with WidgetsBindingObserver {
   static const _docsUrl =
       ProjectLinks.automationDoc;
 
@@ -53,6 +53,7 @@ class _AutomationTabState extends State<AutomationTab> {
 
   bool _loaded = false;
   bool _wifiAutoEnabled = false;
+  bool _batteryOk = true;
   List<String> _homeWifiSsids = <String>[];
   bool _receiveEnabled = false;
   bool _emitLifecycle = false;
@@ -67,11 +68,37 @@ class _AutomationTabState extends State<AutomationTab> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _load();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && _loaded && _wifiAutoEnabled) {
+      _refreshBattery();
+    }
+  }
+
+  Future<void> _refreshBattery() async {
+    var ok = true;
+    try {
+      ok = await BoxVpnClient.I.isIgnoringBatteryOptimizations();
+    } catch (_) {}
+    if (mounted) setState(() => _batteryOk = ok);
   }
 
   Future<void> _load() async {
     final wifiAuto = await SettingsStorage.getWifiAutomation();
+    var batteryOk = true;
+    try {
+      batteryOk = await BoxVpnClient.I.isIgnoringBatteryOptimizations();
+    } catch (_) {}
     final receive = await SettingsStorage.getAutomationReceiveEnabled();
     final lifecycle = await SettingsStorage.getAutomationEmitLifecycle();
     final state = await SettingsStorage.getAutomationEmitState();
@@ -82,6 +109,7 @@ class _AutomationTabState extends State<AutomationTab> {
     if (!mounted) return;
     setState(() {
       _wifiAutoEnabled = wifiAuto.enabled;
+      _batteryOk = batteryOk;
       _homeWifiSsids = List<String>.from(wifiAuto.ssids);
       _receiveEnabled = receive;
       _emitLifecycle = lifecycle;
@@ -124,7 +152,24 @@ class _AutomationTabState extends State<AutomationTab> {
     }
     setState(() => _wifiAutoEnabled = value);
     await _persistWifiAutomation();
-    if (value) _toast(getLocalText.s("Auto VPN by Wi-Fi is on"));
+    if (value) {
+      await _refreshBattery();
+      _toast(getLocalText.s("Auto VPN by Wi-Fi is on"));
+    }
+  }
+
+  Future<void> _openBatterySettings() async {
+    try {
+      await BoxVpnClient.I.openBatteryOptimizationSettings();
+    } catch (_) {}
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+    await _refreshBattery();
+  }
+
+  Future<void> _openAppSettings() async {
+    try {
+      await BoxVpnClient.I.openAppDetailsSettings();
+    } catch (_) {}
   }
 
   Future<void> _addWifiSsid(String raw) async {
@@ -371,6 +416,49 @@ class _AutomationTabState extends State<AutomationTab> {
             ),
           ],
         ),
+        if (_wifiAutoEnabled && !_batteryOk)
+          Container(
+            margin: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.secondaryContainer,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  getLocalText.s(
+                      "Background restrictions may stop Wi-Fi automation"),
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(fontWeight: FontWeight.w600),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  getLocalText.s(
+                      "Allow Kordon to run without battery optimization and enable autostart in system settings so the automation keeps working in the background."),
+                  style: muted,
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  children: [
+                    FilledButton.tonalIcon(
+                      onPressed: _openBatterySettings,
+                      icon: const Icon(Icons.battery_alert_outlined, size: 18),
+                      label: Text(
+                          getLocalText.s("Disable battery optimization")),
+                    ),
+                    TextButton(
+                      onPressed: _openAppSettings,
+                      child: Text(getLocalText.s("App settings")),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         const Divider(height: 28),
 
         Text(getLocalText.s("Automation API"),

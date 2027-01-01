@@ -9574,6 +9574,15 @@
   "Already added": {
     "value": "已添加"
   },
+  "Background restrictions may stop Wi-Fi automation": {
+    "value": "后台限制可能会停止 Wi-Fi 自动切换"
+  },
+  "Allow Kordon to run without battery optimization and enable autostart in system settings so the automation keeps working in the background.": {
+    "value": "请在系统设置中允许 Kordon 不受电池优化限制并开启自启动，以确保自动切换在后台持续工作。"
+  },
+  "Disable battery optimization": {
+    "value": "关闭电池优化"
+  },
   "WARP in WARP": {
     "value": "WARP 嵌套"
   }

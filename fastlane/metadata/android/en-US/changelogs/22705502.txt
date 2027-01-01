@@ -1,0 +1,1 @@
+Auto VPN by Wi-Fi: persistent foreground notification and a card to disable battery optimization / open app settings so the system does not stop the automation in the background.

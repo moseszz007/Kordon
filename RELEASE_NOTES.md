@@ -1,21 +1,21 @@
-# Kordon v2.27.4
+# Kordon v2.27.5
 
-**A release on top of [v2.27.3](https://github.com/moseszz007/Kordon/releases/tag/v2.27.3): built-in Auto VPN by Wi-Fi — Kordon turns off on your home Wi-Fi and turns on automatically on any other Wi-Fi or mobile data.**
+**A release on top of [v2.27.4](https://github.com/moseszz007/Kordon/releases/tag/v2.27.4): Auto VPN by Wi-Fi now keeps a persistent foreground notification and helps disable battery optimization so the system does not stop the automation in the background.**
 
-**Выпуск поверх [v2.27.3](https://github.com/moseszz007/Kordon/releases/tag/v2.27.3): встроенное автопереключение VPN по Wi-Fi — Kordon отключается в домашней сети Wi-Fi и автоматически включается в любой другой сети Wi-Fi или в мобильных данных.**
+**Выпуск поверх [v2.27.4](https://github.com/moseszz007/Kordon/releases/tag/v2.27.4): автопереключение VPN по Wi-Fi теперь держит постоянное foreground-уведомление и помогает отключить оптимизацию батареи, чтобы система не останавливала автоматизацию в фоне.**
 
 <details open>
 <summary><h2>English</h2></summary>
 
 ## New
 
-- **Auto VPN by Wi-Fi.** In **Settings → Automation → Auto VPN by Wi-Fi** turn on **Auto-switch by Wi-Fi** and add your home Wi-Fi networks (**Add current Wi-Fi** or **Add manually**). When the phone is connected to one of those networks, Kordon disconnects; when it connects to any other Wi-Fi or to mobile data, Kordon turns on automatically. A small low-priority notification is shown while the automation is on.
-- Reading the current Wi-Fi name needs the Wi-Fi permissions (precise/background location and Nearby Wi-Fi on Android 13+); the screen asks for them when you add a network or turn the automation on. The decision is made only when the connected network changes, so a manual Stop on the same network is not overridden. The VPN must be approved once in the app before automatic start can work.
+- **Persistent notification for Auto VPN by Wi-Fi.** While the automation is on, Kordon keeps a low-priority foreground-service notification (Android 14+ typed `specialUse` start), so the system treats the service as active and does not stop it in the background.
+- **Background restrictions card.** If battery optimization is still on for Kordon, **Settings → Automation → Auto VPN by Wi-Fi** shows a card with **Disable battery optimization** and **App settings** buttons (for OEM autostart/background permissions). The state is refreshed when you return to the app.
 
 ## Install
 
 ```bash
-adb install -r Kordon-v2.27.4-arm64-v8a.apk
+adb install -r Kordon-v2.27.5-arm64-v8a.apk
 ```
 
 No uninstall is needed: the update keeps your settings. The settings are migrated automatically.
@@ -27,13 +27,13 @@ No uninstall is needed: the update keeps your settings. The settings are migrate
 
 ## Новое
 
-- **Автовключение VPN по Wi-Fi.** В **Настройки → Автоматизация → Автовключение VPN по Wi-Fi** включите **Автопереключение по Wi-Fi** и добавьте домашние сети Wi-Fi (**Добавить текущий Wi-Fi** или **Добавить вручную**). Когда телефон подключён к одной из этих сетей, Kordon отключается; при подключении к любой другой сети Wi-Fi или к мобильным данным Kordon включается автоматически. Пока автоматизация включена, показывается небольшое низкоприоритетное уведомление.
-- Для чтения имени Wi-Fi нужны разрешения (точная/фоновая геолокация и Nearby Wi-Fi на Android 13+); экран запросит их при добавлении сети или включении автоматизации. Решение принимается только при смене текущей сети, поэтому ручное отключение VPN в той же сети не перебивается. Перед автоматическим запуском VPN нужно один раз разрешить VPN в приложении.
+- **Постоянное уведомление для автопереключения VPN по Wi-Fi.** Пока автоматизация включена, Kordon держит низкоприоритетное уведомление foreground-сервиса (на Android 14+ запуск с типом `specialUse`), поэтому система считает сервис активным и не останавливает его в фоне.
+- **Карточка фоновых ограничений.** Если для Kordon всё ещё включена оптимизация батареи, в **Настройки → Автоматизация → Автовключение VPN по Wi-Fi** появляется карточка с кнопками **«Отключить оптимизацию батареи»** и **«Настройки приложения»** (для автозапуска и фоновых разрешений на прошивках Xiaomi/Huawei/Samsung и т.п.). Статус обновляется при возврате в приложение.
 
 ## Установка
 
 ```bash
-adb install -r Kordon-v2.27.4-arm64-v8a.apk
+adb install -r Kordon-v2.27.5-arm64-v8a.apk
 ```
 
 Удалять старую версию не нужно: обновление сохраняет настройки. Настройки переносятся автоматически.
@@ -42,4 +42,4 @@ adb install -r Kordon-v2.27.4-arm64-v8a.apk
 
 ---
 
-Previous release / Предыдущий релиз: [v2.27.3](https://github.com/moseszz007/Kordon/releases/tag/v2.27.3).
+Previous release / Предыдущий релиз: [v2.27.4](https://github.com/moseszz007/Kordon/releases/tag/v2.27.4).
